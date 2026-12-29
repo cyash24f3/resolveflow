@@ -1,7 +1,7 @@
 # Engineering decision record
 
 - 2026-09-30 / initial scope: local-first PostgreSQL, FastAPI, one modular worker, Jinja and vanilla JavaScript. Chosen for the user's free-only requirement and MacBook Air M5 / 24 GB / 1 TB; no external accounts needed. The existing unrelated port 8000 was occupied, so use 8090.
-- Policy is a versioned bounded rule corpus, not a vector database. Deterministic code enforces conditions; passages cannot alter permission. One item line, one shipment and one simulated payment per order maintain a narrow interview-ready domain.
+- Policy is a versioned bounded rule corpus, not a vector database. Deterministic code enforces conditions; passages cannot alter permission. Each order has one item line, one shipment and one simulated payment.
 - A generic HTTP adapter implements actual tool calling for optional local Ollama / Groq Free Plan. No provider is silently substituted. Fixture and baseline are labeled separately. No model weights were downloaded and no paid credentials were used.
 - Configuration froze before development benchmark: one call per model turn, 12 logical model turns, 24 tools, 30k reported token budget, 240s active budget, two output repairs, two provider retries. These are maintainability/safety limits, not empirical model-optimal settings. Official APIs were read and installed versions inspected; `uv.lock` records the actual compatible dependency resolution.
 - Development run: 35/35 assertions per system. No prompt/config tuning was made from these outcomes. First test run: 65/65 per system. This establishes deterministic synthetic episode behavior, not reasoning quality.
