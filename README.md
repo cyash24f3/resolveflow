@@ -4,6 +4,8 @@ Investigate a fictional order, request missing details and approve or reject a r
 
 [Try the sandbox](https://resolveflow-wojr.onrender.com/) · [Benchmarks](https://resolveflow-wojr.onrender.com/#benchmarks) · [Test results](docs/RESULTS.md) · [API](docs/API.md) · [Architecture](docs/ARCHITECTURE.md)
 
+![ResolveFlow supervisor proposal review and evidence trail](docs/evidence/hero.png)
+
 ## Run locally
 
 Use uv and Docker Compose. Bootstrap creates local credentials in `.env`.
