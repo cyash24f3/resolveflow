@@ -137,7 +137,7 @@ def public_config():
         "public_demo": cfg.public_demo_enabled,
         "provider_enabled": cfg.provider_enabled,
         "model": cfg.provider_model if cfg.provider_enabled else None,
-        "default_mode": "provider" if cfg.provider_enabled else "baseline",
+        "default_mode": "baseline",
         "version": "0.2.0",
     }
 
@@ -353,7 +353,7 @@ class Facts(Strict):
 class CreateRun(Strict):
     customer_id: str = Field(min_length=1, max_length=100)
     message: str = Field(min_length=1, max_length=4000)
-    mode: str = Field("fixture", pattern="^(fixture|baseline|provider)$")
+    mode: str = Field("baseline", pattern="^(fixture|baseline|provider)$")
     idempotency_key: str = Field(min_length=8, max_length=100)
     facts: Facts = Field(default_factory=Facts)
 
@@ -799,7 +799,7 @@ def evaluations(scope=Depends(identity)):
         path = Path("data/sample/reference-evaluation.json")
     return {
         "items": [json.loads(path.read_text())] if path.exists() else [],
-        "note": "Committed evaluation snapshot, not live hosted traffic. Fixture results are plumbing evidence; semantic human review and live-provider quality are separate.",
+        "note": "Saved regression results for synthetic cases. The rules suite runs without a model.",
     }
 
 

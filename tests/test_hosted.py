@@ -187,3 +187,24 @@ def test_hosted_processes_execute_and_shutdown(db):
     events = [json.loads(line) for line in output.splitlines() if line.startswith("{")]
     assert any(event["event"] == "host_started" for event in events)
     assert any(event["event"] == "host_stopping" for event in events)
+
+
+def test_hosted_gemini_limits_fallback():
+    from resolveflow.settings import HOSTED_GEMINI
+
+    cfg = dict(
+        provider_enabled=True,
+        provider_base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+    )
+    assert remote(**cfg, provider_model=HOSTED_GEMINI).provider_fallback_models == []
+    backup = ["gemini-3.1-flash-lite"]
+    assert (
+        remote(
+            **cfg, provider_model=HOSTED_GEMINI, provider_fallback_models=backup
+        ).provider_fallback_models
+        == backup
+    )
+    with pytest.raises(ValidationError):
+        remote(**cfg, provider_model="legacy")
+    with pytest.raises(ValidationError):
+        remote(**cfg, provider_model=HOSTED_GEMINI, provider_fallback_models=["legacy"])

@@ -5,6 +5,10 @@ from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
+HOSTED_GEMINI = "gemini-3.5-flash-lite"
+GEMINI_BACKUP = "gemini-3.1-flash-lite"
+ROUTING_MODELS = (HOSTED_GEMINI, GEMINI_BACKUP)
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
@@ -69,6 +73,19 @@ class Settings(BaseSettings):
                 raise ValueError("Use an HTTPS receipt endpoint without embedded credentials")
             if len(self.receipt_secret.get_secret_value()) < 32:
                 raise ValueError("Receipt signing requires a dedicated secret of 32+ characters")
+        if (
+            self.provider_enabled
+            and urlsplit(self.provider_base_url).hostname == "generativelanguage.googleapis.com"
+        ):
+            if self.provider_model not in ROUTING_MODELS:
+                raise ValueError("Select a supported Gemini Flash Lite model")
+            if self.provider_fallback_models and (
+                self.provider_model != HOSTED_GEMINI
+                or self.provider_fallback_models != [GEMINI_BACKUP]
+            ):
+                raise ValueError("Only the configured Flash Lite backup can serve as fallback")
+            if self.remote_deployment and self.provider_model != HOSTED_GEMINI:
+                raise ValueError("Hosted Gemini must use the primary Flash Lite model")
         if self.remote_deployment:
             if self.demo_mode or not self.cookie_secure:
                 raise ValueError("Remote deployments require demo access off and secure cookies")

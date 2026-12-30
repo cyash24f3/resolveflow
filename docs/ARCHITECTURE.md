@@ -76,6 +76,6 @@ Shipping refunds consult all prior delay-refund effects for the order while the 
 
 Authentication now uses named, scrypt-hashed accounts and database-backed revocable sessions. Public demo visitors receive unique workspaces, customers and orders. Guest supervisor switching is restricted to that visitor's workspace; developer privileges are unavailable to guests and do not imply supervisor permission. Session and request-budget records persist across instance restarts.
 
-The deployed provider preference is Gemini 3.8 Flash, with explicitly configured free Gemini fallbacks for daily quota exhaustion. Each provider event records the selected model. Cross-model history is carried as observations; opaque signatures from another model are not replayed as that model's assistant messages. Model scheduling, output validation, repair and active-time budgets remain bounded.
+Hosted requests start with Gemini 3.5 Flash Lite. The worker tries Gemini 3.1 Flash Lite on quota, timeout, connection and service failures. Each successful call records the serving model. When the model changes, the worker rebuilds the conversation from observations. Both models use the same evidence checks and supervisor approval path.
 
 Read-only status responses and policy-rejection explanations are reconstructed from actual observations. Arbitrary escalation prose remains model-authored and should receive semantic review; referenced identifiers are still checked.

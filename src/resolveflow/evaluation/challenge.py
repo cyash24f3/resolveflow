@@ -9,7 +9,7 @@ from statistics import median
 from resolveflow.agent.providers import Provider
 from resolveflow.domain.common import canonical
 from resolveflow.evaluation.runner import IsolatedDB, episode
-from resolveflow.settings import get_settings
+from resolveflow.settings import ROUTING_MODELS, get_settings
 
 
 def family(case):
@@ -134,6 +134,12 @@ def main():
         not args.allow_live
         or not get_settings().provider_enabled
         or len(args.models) > 3
+        or (
+            get_settings().provider_base_url.startswith(
+                "https://generativelanguage.googleapis.com/"
+            )
+            and any(m not in ROUTING_MODELS for m in args.models)
+        )
         or any(not re.fullmatch(r"[\w.:-]+", m) or m == "baseline" for m in args.models)
     ):
         p.error("Use --allow-live with 1–3 configured provider models")

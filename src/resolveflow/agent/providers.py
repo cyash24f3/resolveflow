@@ -109,30 +109,35 @@ class Provider:
         models = ([previous_model] if previous_model in allowed_models else []) + [
             m for m in allowed_models if m != previous_model
         ]
-        model = next((m for m in models if _model_cooldowns.get(m, 0) <= time.perf_counter()), None)
-        if model is None:
+        models = [m for m in models if _model_cooldowns.get(m, 0) <= time.perf_counter()]
+        if not models:
             raise DomainError(
                 "provider_unavailable",
-                "The configured free models have reached their quotas. Please try again after the quota resets.",
+                "AI is unavailable. Try again later or restart with rules.",
                 503,
             )
-        messages = messages_for_model(run, state, model)
-        if len(json.dumps(messages)) > 65000:
-            raise DomainError("budget_exhausted", "Bounded model context exceeded")
+
+        def select_model(model):
+            messages = messages_for_model(run, state, model)
+            if len(json.dumps(messages)) > 65000:
+                raise DomainError("budget_exhausted", "Bounded model context exceeded")
+            body["model"] = model
+            body["messages"] = messages
+            if cfg.provider_reasoning_effort:
+                body["reasoning_effort"] = (
+                    "low" if model.endswith("flash-lite") else cfg.provider_reasoning_effort
+                )
+
         headers = {"Authorization": f"Bearer {cfg.provider_api_key.get_secret_value() or 'ollama'}"}
         body = {
-            "model": model,
-            "messages": messages,
             "tools": definitions(),
             "tool_choice": "auto",
             "parallel_tool_calls": False,
             "temperature": cfg.provider_temperature,
             "max_tokens": cfg.provider_max_output_tokens,
         }
-        if cfg.provider_reasoning_effort:
-            body["reasoning_effort"] = (
-                "low" if model.endswith("flash-lite") else cfg.provider_reasoning_effort
-            )
+        select_model(models[0])
+        attempted = set()
         attempts = 0
         started = time.perf_counter()
         remaining_active = cfg.max_active_seconds - state.get("active_seconds", 0)
@@ -152,6 +157,7 @@ class Provider:
             if time.perf_counter() >= deadline:
                 raise DomainError("budget_exhausted", "Provider active-time budget exhausted")
             attempts += 1
+            attempted.add(body["model"])
             request_started = time.perf_counter()
             request_timeout = min(cfg.provider_timeout_seconds, deadline - request_started)
             retry_delay = min(2**retry, 4)
@@ -166,7 +172,7 @@ class Provider:
                         headers=headers,
                         json=body,
                     ) as response:
-                        if response.status_code in (429, 500, 502, 503, 504):
+                        if response.status_code in (404, 408, 429, 500, 502, 503, 504):
                             try:
                                 retry_delay = max(
                                     retry_delay,
@@ -199,27 +205,6 @@ class Provider:
                                             _model_cooldowns[body["model"]] = (
                                                 time.perf_counter() + 86400
                                             )
-                                            replacement = next(
-                                                (
-                                                    m
-                                                    for m in models
-                                                    if _model_cooldowns.get(m, 0)
-                                                    <= time.perf_counter()
-                                                ),
-                                                None,
-                                            )
-                                            if replacement:
-                                                body["model"] = replacement
-                                                if cfg.provider_reasoning_effort:
-                                                    body["reasoning_effort"] = (
-                                                        "low"
-                                                        if replacement.endswith("flash-lite")
-                                                        else cfg.provider_reasoning_effort
-                                                    )
-                                                body["messages"] = messages_for_model(
-                                                    run, state, replacement
-                                                )
-                                                continue
                                 except (ValueError, AttributeError, TypeError, IndexError):
                                     pass
                             raise DomainError(
@@ -234,10 +219,8 @@ class Provider:
                         raw = bytearray()
                         for chunk in response.iter_bytes():
                             if time.perf_counter() - request_started > request_timeout:
-                                raise DomainError(
-                                    "provider_unavailable",
-                                    "Provider response exceeded its time budget",
-                                    503,
+                                raise httpx.ReadTimeout(
+                                    "Provider response exceeded its time budget"
                                 )
                             raw.extend(chunk)
                             if len(raw) > 100000:
@@ -296,12 +279,33 @@ class Provider:
                         "provider_unavailable", "Provider timed out or could not connect", 503
                     ) from exc
             except DomainError as exc:
-                if exc.code != "transient_failure" or retry == max_attempts - 1:
+                if exc.code != "transient_failure":
                     raise
+                if retry == max_attempts - 1:
+                    raise DomainError(
+                        "provider_unavailable",
+                        "AI is unavailable. Try again later or restart with rules.",
+                        503,
+                    ) from exc
             except (ValueError, KeyError, TypeError, IndexError) as exc:
                 raise DomainError(
                     "invalid_model_output", "Provider returned malformed tool or final JSON"
                 ) from exc
+            # Try each configured model before retrying. Rebuild the conversation
+            # so signatures from one model are never replayed to another.
+            available = [m for m in models if _model_cooldowns.get(m, 0) <= time.perf_counter()]
+            if not available:
+                raise DomainError(
+                    "provider_unavailable",
+                    "AI is unavailable. Try again later or restart with rules.",
+                    503,
+                )
+            replacement = next((m for m in available if m not in attempted), None)
+            if replacement is not None:
+                select_model(replacement)
+                continue
+            attempted.clear()
+            select_model(available[0])
             time.sleep(max(0, min(retry_delay, deadline - time.perf_counter())))
         raise DomainError("provider_unavailable", "Provider unavailable", 503)
 

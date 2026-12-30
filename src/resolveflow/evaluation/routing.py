@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import re
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,7 +10,7 @@ import httpx
 
 from resolveflow.agent.providers import asks_for_status, requested_action, required_clarification
 from resolveflow.domain.common import canonical
-from resolveflow.settings import get_settings
+from resolveflow.settings import ROUTING_MODELS, get_settings
 
 LABELS = ["cancellation", "refund", "replacement", "status", "clarify"]
 
@@ -36,8 +35,8 @@ def predict(model, messages):
             "seconds": round(time.perf_counter() - start, 4),
             "tokens": 0,
         }
-    if not re.fullmatch(r"gemini-[a-z0-9.-]+", model):
-        raise ValueError("Expected Gemini model name")
+    if model not in ROUTING_MODELS:
+        raise ValueError("Select a supported Gemini Flash Lite model")
     cfg = get_settings()
     if (
         not cfg.provider_enabled
@@ -82,7 +81,7 @@ def predict(model, messages):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--allow-live", action="store_true")
-    p.add_argument("--models", nargs="+", default=[])
+    p.add_argument("--models", nargs="+", choices=ROUTING_MODELS, default=[])
     p.add_argument("--split", choices=["development", "holdout"], default="development")
     p.add_argument(
         "--retry-unavailable",

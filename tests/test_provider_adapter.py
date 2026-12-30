@@ -231,3 +231,74 @@ def test_each_explicit_fallback_gets_an_attempt_even_without_retries(monkeypatch
     )
     assert result["metadata"]["model"] == "third-free"
     assert seen == ["first-free", "second-free", "third-free"]
+
+
+@pytest.mark.parametrize("fault", [429, 404, 503, "timeout", "connection"])
+def test_flash_lite_switches_on_unavailability(monkeypatch, fault):
+    from resolveflow.agent import providers
+    from resolveflow.settings import GEMINI_BACKUP, HOSTED_GEMINI
+
+    cfg = get_settings()
+    monkeypatch.setattr(cfg, "provider_enabled", True)
+    monkeypatch.setattr(cfg, "provider_model", HOSTED_GEMINI)
+    monkeypatch.setattr(cfg, "provider_fallback_models", [GEMINI_BACKUP])
+    monkeypatch.setattr(cfg, "provider_max_retries", 0)
+    monkeypatch.setattr(providers, "_model_cooldowns", {})
+    real_client = httpx.Client
+    seen = []
+
+    def handler(request):
+        model = json.loads(request.content)["model"]
+        seen.append(model)
+        if model == HOSTED_GEMINI:
+            if fault == "timeout":
+                raise httpx.ReadTimeout("timeout")
+            if fault == "connection":
+                raise httpx.ConnectError("unreachable")
+            return httpx.Response(fault, json={"error": {}})
+        return httpx.Response(
+            200,
+            json={
+                "model": model,
+                "choices": [{"message": {"content": '{"outcome":"information_provided"}'}}],
+            },
+        )
+
+    monkeypatch.setattr(
+        httpx, "Client", lambda **kwargs: real_client(transport=httpx.MockTransport(handler))
+    )
+    provider = Provider()
+    run = Run(request="status", customer_id="C-100", facts={}, clock=None)
+    response = provider.next(run, {})
+    assert response["metadata"]["model"] == GEMINI_BACKUP
+    assert response["metadata"]["requests"] == 2
+    assert response["metadata"]["free_model_fallback"]
+    provider.next(run, {"provider_model": GEMINI_BACKUP})
+    assert seen == [HOSTED_GEMINI, GEMINI_BACKUP, GEMINI_BACKUP]
+
+
+@pytest.mark.parametrize("fault", [401, 403, 400, 503])
+def test_no_silent_success_or_auth_retry(monkeypatch, fault):
+    from resolveflow.agent import providers
+    from resolveflow.settings import GEMINI_BACKUP, HOSTED_GEMINI
+
+    cfg = get_settings()
+    monkeypatch.setattr(cfg, "provider_enabled", True)
+    monkeypatch.setattr(cfg, "provider_model", HOSTED_GEMINI)
+    monkeypatch.setattr(cfg, "provider_fallback_models", [GEMINI_BACKUP])
+    monkeypatch.setattr(cfg, "provider_max_retries", 0)
+    monkeypatch.setattr(providers, "_model_cooldowns", {})
+    seen = []
+    real_client = httpx.Client
+
+    def handler(request):
+        seen.append(json.loads(request.content)["model"])
+        return httpx.Response(fault, json={"error": {}})
+
+    monkeypatch.setattr(
+        httpx, "Client", lambda **kwargs: real_client(transport=httpx.MockTransport(handler))
+    )
+    with pytest.raises(DomainError) as error:
+        Provider().next(Run(request="status", customer_id="C-100", facts={}, clock=None), {})
+    assert error.value.code == "provider_unavailable"
+    assert seen == ([HOSTED_GEMINI, GEMINI_BACKUP] if fault == 503 else [HOSTED_GEMINI])

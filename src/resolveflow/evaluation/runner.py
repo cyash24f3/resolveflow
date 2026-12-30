@@ -359,7 +359,7 @@ def summarize(episodes):
     }
 
 
-def manifest(dataset):
+def manifest(dataset, systems):
     try:
         git = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], stderr=subprocess.DEVNULL, text=True
@@ -375,7 +375,7 @@ def manifest(dataset):
         "policy_seed_hash": canonical(Path("src/resolveflow/storage/seed.py").read_text()),
         "prompt_version": "resolveflow-v2",
         "tool_contract": "v1",
-        "model": cfg.provider_model,
+        "model": cfg.provider_model if "provider" in systems else None,
         "settings": {
             "max_model_calls": cfg.max_model_calls,
             "max_tool_calls": cfg.max_tool_calls,
@@ -443,12 +443,12 @@ def main():
                 mode, json.dumps(summarize([e for e in results if e["mode"] == mode])), flush=True
             )
     report = {
-        "manifest": manifest(dataset),
+        "manifest": manifest(dataset, args.systems),
         "split": args.split,
         "systems": {
             mode: summarize([e for e in results if e["mode"] == mode]) for mode in args.systems
         },
-        "live_provider_status": "unverified"
+        "live_provider_status": "not_run"
         if "provider" not in args.systems
         else "bounded sample executed; inspect failures",
         "semantic_human_review": "pending",

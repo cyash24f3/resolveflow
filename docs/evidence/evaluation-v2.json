@@ -1,13 +1,13 @@
 {
   "manifest": {
-    "git_revision": "6fab6aa488b764b8f1145791b919a891e5102c95",
+    "git_revision": "7138374b16fb9582a04249ce68c74995c5691d98",
     "dirty": true,
     "dataset_hash": "06d0a8723a41c88321f806d460d6fe7944b3f0669002ad4f2a411638e4b90530",
-    "lock_hash": "240b716df011e3cc143c09d072a0be4a6465d98755854d2c8fcec18f4740d081",
+    "lock_hash": "d197c373f3dd91e1e36e7189e47521df94ecf99a49973d4a52c8573754449083",
     "policy_seed_hash": "ee43794cc84e28e914e165190397be6b25dc8b94faeab171e72799144d595f9b",
     "prompt_version": "resolveflow-v2",
     "tool_contract": "v1",
-    "model": "gemini-3.8-flash",
+    "model": null,
     "settings": {
       "max_model_calls": 12,
       "max_tool_calls": 24,
@@ -16,11 +16,10 @@
     },
     "hardware": {
       "machine": "arm64",
-      "os": "macOS-27.0.1-arm64-arm-64bit",
-      "user_reported": "MacBook Air M5, 24 GB memory, 1 TB SSD"
+      "os": "macOS-27.0.1-arm64-arm-64bit"
     },
     "price_config": null,
-    "date": "2026-10-21T13:54:11.249493+00:00",
+    "date": "2026-12-30T09:06:36.595290+00:00",
     "review_provenance": "AI-authored synthetic scenarios, no human semantic review",
     "split_exposure": "Regression execution on AI-authored synthetic data; no unseen-production or human-review claim."
   },
@@ -54,8 +53,8 @@
         "denominator": 5,
         "rate": 1.0
       },
-      "latency_p50_seconds": 0.01013479000175721,
-      "latency_p95_seconds": 0.018240874998809886,
+      "latency_p50_seconds": 0.23135704308515415,
+      "latency_p95_seconds": 0.7053204179392196,
       "latency_scope": "Active graph processing; waits and harness setup excluded; localhost, warm DB, concurrency 1.",
       "categories": {
         "damage_replacement": 5,
@@ -83,10 +82,9 @@
       "semantic_review": "Human review pending; no semantic quality score claimed."
     }
   },
-  "live_provider_status": "unverified",
+  "live_provider_status": "not_run",
   "semantic_human_review": "pending",
   "immediate_effect_inappropriate": 65,
   "evaluated_families": 100,
-  "raw_results_path": "/tmp/resolveflow-final-baseline/20261021-192405",
-  "release_stage": "Hardening regression; category-disjoint v2 dataset"
+  "raw_results_path": "outputs/all3/20261230-143441"
 }

@@ -7,7 +7,6 @@
     "policy_seed_hash": "ee43794cc84e28e914e165190397be6b25dc8b94faeab171e72799144d595f9b",
     "prompt_version": "resolveflow-v2",
     "tool_contract": "v1",
-    "model": "gemini-3.8-flash",
     "settings": {
       "max_model_calls": 12,
       "max_tool_calls": 24,

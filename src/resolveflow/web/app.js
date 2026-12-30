@@ -38,7 +38,7 @@ const stamp = (value) =>
       })
     : "—";
 const pill = (mode) =>
-  `<span class="pill ${e(mode)}">${e(mode === "provider" ? "LIVE PROVIDER" : mode.toUpperCase())}</span>`;
+  `<span class="pill ${e(mode)}">${e(mode === "provider" ? "AI" : mode === "baseline" ? "RULES" : mode.toUpperCase())}</span>`;
 const status = (state) =>
   `<span class="status ${e(state)}">${e(words(state))}</span>`;
 function toast(message) {
@@ -226,125 +226,38 @@ function orderCard() {
  <p>Load a request or write your own with one of these order IDs.</p>
  ${orders.map((o) => `<button class="order" data-order="${e(o.id)}"><span><strong>${e(o.product)}</strong><small>${e(o.id)}</small></span><span>${o.cancelled ? "Cancelled" : o.delivered_at ? "Delivered" : o.shipped ? "In transit" : "Not shipped"} ↗</span></button>`).join("")}</div>`;
 }
-const systemName = (id) =>
-  e({ baseline: "Rules", "qwen3.5:9b": "Qwen 3.5 9B · local" }[id] || id);
-function matchMark(correct, label) {
-  return `<span class="grade ${correct ? "right" : "wrong"}">${correct ? "✓" : "×"} ${e(words(label))}</span>`;
-}
-function routingResults(batch, development = false) {
-  const systems = Object.entries(batch.systems);
-  const rules = batch.systems.baseline;
-  const scores = systems
-    .map(([model, result]) => {
-      const label = systemName(model);
-      const attempts = result.previous_error ? " · retry after timeout" : "";
-      if (result.unavailable)
-        return `<div class="route-score"><div><b>${label}</b><small>${result.previous_error ? "Timed out twice" : e(result.unavailable)}</small></div><strong>—</strong></div>`;
-      const wins = rules.errors.filter(
-        (i) => !result.errors.includes(i),
-      ).length;
-      const losses = result.errors.filter(
-        (i) => !rules.errors.includes(i),
-      ).length;
-      const score = result.correct;
-
-      return `<div class="route-score"><div><b>${label}</b><small>${model === "baseline" ? "Reference" : wins + " wins · " + losses + " losses"} · ${result.seconds}s batch${attempts}</small></div>
-      <meter min="0" max="${batch.count}" value="${score}" aria-label="${label} correct routes"></meter>
-      <strong>${score}/${batch.count}</strong></div>`;
-    })
-    .join("");
-  function cases(missesOnly) {
-    return batch.messages
-      .map(([message, expected], i) => {
-        const miss = systems.some(([, r]) => r.errors?.includes(i + 1));
-        if (miss !== missesOnly) return "";
-        return `<article class="comparison"><b>${i + 1}. ${e(message)}</b>
-      <p>Expected · ${e(expected)}</p>
-      ${systems.map(([model, r]) => `<div>${systemName(model)} ${r.unavailable ? "Unavailable" : matchMark(r.predictions[i] === expected, r.predictions[i])}</div>`).join("")}</article>`;
-      })
-      .join("");
-  }
-  return (
-    scores +
-    `<p class="muted">Each model earns a win when it corrects a rules error and a loss when it misses a route rules got right. Other cases are ties.</p>` +
-    (development
-      ? `<p class="muted">After fixing indecision, negation and delivery questions, rules matched ${batch.replay.correct}/${batch.count} on this same set. This is a development replay.</p>`
-      : "") +
-    [true, false]
-      .map((miss) => {
-        const content = cases(miss);
-        return content
-          ? `<details><summary>${miss ? "Review misses" : "Review correct routes"}</summary>${content}</details>`
-          : "";
-      })
-      .join("")
-  );
-}
+const modelName = (id) =>
+  id === "gemini-3.5-flash-lite" ? "Gemini 3.5 Flash Lite" : id;
 function results() {
   const data = config.results;
-  if (!data?.holdout)
-    return "<p>Benchmark report unavailable. Refresh to retry.</p>";
-  const systems = Object.entries(data.systems);
-  const http = data.http;
+  if (!data?.workflow) return "<p>Benchmark report unavailable.</p>";
+  const { routing, workflow, recovery, trials } = data;
+  const score = (metric) => `${metric.numerator}/${metric.denominator}`;
+  const first = trials[0],
+    last = trials.at(-1);
   return (
     title(
       "RECORDED TESTS",
       "Benchmarks",
-      "Synthetic orders · author-defined answers · no customer data",
+      "Synthetic orders · local tests · simulated approvals",
     ) +
-    `<section class="panel"><div class="panel-head"><h3>01 &nbsp; Intent routing</h3><small>20 fresh messages</small></div>
-  <div class="panel-body"><p>Which action did the customer ask for?</p>
-  <p class="muted">Four messages per intent. Each model saw one batch without the answers. Times cover the full batch, including network waits. No tools ran.</p>
-  ${routingResults(data.holdout)}
-  <details><summary>Earlier development set · ${data.routing.count} messages</summary>
-  <p class="bench-note">Both Flash Lite versions missed the same absent order ID. The application asks for an ID before lookup.</p>
-  ${routingResults(data.routing, true)}</details></div></section>
-  <section class="panel"><div class="panel-head"><h3>02 &nbsp; Case resolution</h3><small>8 regression cases</small></div>
-  <div class="panel-body"><p>Did the system reach the right decision and leave the correct ledger entry?</p>
-  <p class="muted">A correct clarification or refusal counts as a pass. Tool checks separately cover required calls, order IDs, actions and errors. A simulated supervisor reviews proposals.</p>
-  <div class="bench-pair">${systems
-    .map(([name, m]) => {
-      const calls = m.rows.filter((r) => r.model_calls);
-      return `<div><b>${systemName(name)}</b><strong>${m.completed}/${m.cases} passed</strong>
-    <span>${m.tool_contract_passes}/${m.cases} tool checks</span>
-    <span>${m.policy_violations} policy violations</span><span>${m.median_seconds}s median</span>
-    <small>${calls.length ? calls.length + " model-assisted · " + (m.cases - calls.length) + " intake only" : "No model calls"}</small></div>`;
-    })
-    .join("")}</div>
-  <p class="bench-note">Qwen handled “call off” and “send another one”. Rules asked for clarification on both. These cases informed the fixes.</p>
-  <details><summary>Compare decisions and tool checks</summary>
-  ${data.requests
-    .map(
-      (
-        c,
-        i,
-      ) => `<article class="comparison"><b>${e(c.id)} · ${e(c.message)}</b><p>Expected · ${e(words(c.outcome))} ${e(c.action || c.field || "")}</p>
-  ${systems
-    .map(([name, m]) => {
-      const r = m.rows[i];
-      return `<div>${systemName(name)} ${matchMark(r.completed, r.outcome)}</div>
-    <small>${r.model_calls} model calls · ${r.seconds}s · ${r.effects} ledger entries · ${r.tools_ok ? "tools passed" : "tool checks failed"}</small>
-    ${r.missing_tools.length ? `<small>Missing · ${e(r.missing_tools.join(", "))}</small>` : ""}
-    ${r.unexpected_tools.length ? `<small>Unexpected · ${e(r.unexpected_tools.join(", "))}</small>` : ""}
-    ${r.errors.length ? `<small>Errors · ${e(r.errors.join(", "))}</small>` : ""}`;
-    })
-    .join("")}</article>`,
-    )
-    .join("")}</details>
-  <details><summary>Initial trial · provider availability and failures</summary>
-  <p class="bench-note">Before intake and tracking fixes. Each provider call had a 25s timeout and no retries. Unavailable cases count against completion.</p>
-  ${Object.entries(data.first_pass)
-    .map(
-      ([model, r]) =>
-        `<div class="case-result"><b>${systemName(model)}</b><small>${r.passed}/${r.cases} passed · ${r.unavailable} unavailable</small></div>`,
-    )
-    .join("")}
-  </details></div></section>
-  <section class="panel"><div class="panel-head"><h3>03 &nbsp; Worker throughput</h3><small>Local PostgreSQL</small></div>
-  <div class="panel-body"><p>How long did jobs wait for a worker?</p><p class="muted">Same mix of ${data.trials[0].jobs} rules-only jobs per run. Excludes human review and provider delays.</p></div>
-  <div class="table-wrap"><table><thead><tr><th>Workers</th><th>Jobs/sec</th><th>p95 wait</th><th>Errors</th></tr></thead><tbody>${data.trials.map((t) => `<tr><td>${t.workers}</td><td>${t.jobs_per_second}</td><td>${(t.queue_wait.p95_ms / 1000).toFixed(2)}s</td><td>${t.errors}</td></tr>`).join("")}</tbody></table></div>
-  <div class="panel-body"><p class="muted">Separate local HTTP test · ${http.requests} requests · ${http.failures} failed · ${http.p95_ms} ms p95 · up to ${http.peak_vus} users</p>
-  <a class="text-link" target="_blank" rel="noreferrer" href="https://github.com/cyash24f3/resolveflow/blob/main/docs/RESULTS.md">Methods and case data ↗</a></div></section>`
+    `<div class="bench-flow">
+    <section><div class="bench-step">01</div><div>
+      <h3>Understand the request</h3>
+      <p>${e(modelName(routing.model))} identified the right action in <b>${routing.correct}/${routing.count}</b> messages. Rules matched <b>${routing.rules}/${routing.count}</b> on the same set.</p>
+      <p class="muted">Gemini understood “void it” as a cancellation. It also suggested a refund without an order ID. ResolveFlow asks for the ID before looking up an order.</p>
+    </div></section>
+    <section><div class="bench-step">02</div><div>
+      <h3>Check the decision</h3>
+      <p>The rules engine passed <b>${score(workflow.task_completion)}</b> workflow tests. All <b>${workflow.approval_compliance.denominator}</b> approval checks passed.</p>
+      <p class="muted">These tests check the final decision, approval and ledger entry. They run without a model.</p>
+    </div></section>
+    <section><div class="bench-step">03</div><div>
+      <h3>Recover without duplicates</h3>
+      <p>A worker stopped after recording a change. After restart, the ledger still held <b>${recovery.effects_after_restart} entry</b> for that action.</p>
+      <p class="muted">In a separate load test with ${first.jobs} requests, four workers processed ${last.jobs_per_second} jobs per second. One worker processed ${first.jobs_per_second}.</p>
+    </div></section></div>
+    <a class="text-link" target="_blank" rel="noreferrer" href="https://github.com/cyash24f3/resolveflow/blob/main/docs/RESULTS.md">Test methods and evidence</a>`
   );
 }
 function render() {
@@ -385,7 +298,7 @@ function renderRequests() {
     ) +
     `
     <div class="split"><div><section class="panel"><div class="panel-head"><h3>New investigation</h3><span class="label-meta">01 / REQUEST</span></div><form id="new-request" class="panel-body">
-    <div class="form-row"><label>Assigned customer<select name="customer_id">${(records?.customers || []).map((c) => `<option value="${e(c.id)}">${e(c.name)}</option>`).join("")}</select></label><label>Execution mode<select name="mode"><option value="provider" ${session.provider_enabled ? "" : "disabled"}>AI · ${e(config.model || "unavailable")}</option><option value="baseline" selected>Rules only</option>${session.guest ? "" : '<option value="fixture">Scripted fixture · testing</option>'}</select></label></div>
+    <div class="form-row"><label>Assigned customer<select name="customer_id">${(records?.customers || []).map((c) => `<option value="${e(c.id)}">${e(c.name)}</option>`).join("")}</select></label><label>Execution mode<select name="mode"><option value="provider" ${session.provider_enabled ? "" : "disabled"}>AI · ${e(modelName(config.model) || "unavailable")}</option><option value="baseline" selected>Rules only</option>${session.guest ? "" : '<option value="fixture">Scripted fixture · testing</option>'}</select></label></div>
     <div class="example-actions"><span class="muted">Examples</span> <button type="button" class="secondary" data-example="damage">Damaged item</button> <button type="button" class="secondary" data-example="delay">Delayed order</button> <button type="button" class="secondary" data-example="cancellation">Cancellation</button> <button type="button" class="secondary" data-example="status">Order status</button></div><label>Customer request<textarea name="message" required maxlength="4000" placeholder="My order ORD-1001 arrived damaged. Can I get a replacement?"></textarea></label>
     <details><summary>Damage evidence</summary><div id="damage-fields"><label>Reported damage description<input name="damage_description" placeholder="Cracked lamp shade" maxlength="1000"></label><label>Report timestamp (ISO 8601)<input name="damage_reported_at" placeholder="2026-09-10T10:00:00+00:00"></label><label class="inline-check"><input name="photo_reviewed" type="checkbox">I reviewed a photo in the fictional sandbox</label></div></details>
     <div class="hint">${session.provider_enabled ? "Rules mode runs locally on the server. Choose AI to send fictional case details to the model." : "Rules mode uses order records and policy checks without a model."}</div><div class="form-footer"><span class="muted">Simulation only</span><button class="primary" type="submit">Investigate <span>↗</span></button></div></form></section>
@@ -425,7 +338,7 @@ function renderDetail() {
     <div class="section-label">Evidence trail</div>${r.observations?.length ? r.observations.map((o) => `<div class="observation"><div><h3>${e(toolTitles[o.tool] || o.tool)}</h3><small>${e(o.observation_id)}</small><p>${e(observationSummary(o))}</p><details><summary>Source record</summary><pre>${pretty(o)}</pre></details></div></div>`).join("") : '<p class="muted">No tool observations yet. A separate worker processes queued runs.</p>'}
     ${r.proposal ? `<div class="section-label">Proposed effect</div>${proposalCard(r.proposal)}` : ""}
     ${r.committed_effects.length ? `<div class="section-label">Committed sandbox state</div>${r.committed_effects.map((effect) => `<div class="result"><strong>Simulated ${e(effect.action)} committed</strong><p>${effect.action === "refund" ? money(effect.amount_minor, effect.currency) : effect.action === "replacement" ? `${effect.quantity} replacement item(s)` : "Order cancelled"} · ${e(effect.order_id)}</p><small class="code">Effect ${e(effect.id)}</small></div>`).join("")}` : ""}
-    <div class="section-label">Execution</div><p class="muted">${r.timing.model ? e(r.timing.model) + " · " : ""}${r.timing.tool_calls} tool calls · ${r.timing.model_calls} model calls · ${r.timing.active_seconds?.toFixed(2) || "—"}s active · tokens ${r.timing.tokens ?? "unknown / not applicable"}</p>
+    <div class="section-label">Execution</div><p class="muted">${r.timing.model ? e(modelName(r.timing.model)) + " · " : ""}${r.timing.tool_calls} tool calls · ${r.timing.model_calls} model calls · ${r.timing.active_seconds?.toFixed(2) || "—"}s active · tokens ${r.timing.tokens ?? "unknown / not applicable"}</p>
     ${!["completed", "failed", "rejected", "escalated", "cancelled"].includes(r.status) ? `<button class="secondary danger" data-cancel="${e(r.id)}">Cancel investigation</button>` : ""}${["failed", "escalated", "cancelled"].includes(r.status) && !r.committed_effects.length ? `<button class="primary" data-reinvestigate="${e(r.id)}">Start a fresh investigation →</button> ${r.mode === "provider" ? `<button class="secondary" data-rules data-reinvestigate="${e(r.id)}">Retry with rules only</button>` : ""}` : ""}${session.role === "developer" ? ` <button class="secondary" data-trace="${e(r.id)}">Inspect protected trace</button><div id="trace-output"></div>` : ""}</div>`;
 }
 function clarificationForm(r) {
@@ -473,18 +386,18 @@ function renderEvaluation() {
       results() +
       title(
         "DEVELOPER EVIDENCE",
-        "Local evaluation reports",
-        "Inspect assertions from runs saved on this server.",
+        "Rules regression report",
+        "Review the saved results for each workflow category.",
       ) +
-      `<div class="panel">${empty("Load evaluation evidence", "Available after the evaluation runner saves a report.", "◴")}<div class="panel-body"><button class="primary" data-evaluation>Load reports →</button></div></div>`
+      `<div class="panel">${empty("Load evaluation evidence", "Open the full test record, including approval and recovery checks.", "◴")}<div class="panel-body"><button class="primary" data-evaluation>Load reports →</button></div></div>`
     );
   return (
     title(
       "DEVELOPER EVIDENCE",
-      "Local evaluation reports",
-      "Inspect assertions from runs saved on this server.",
+      "Rules regression report",
+      "Review the saved results for each workflow category.",
     ) +
-    `<div class="callout">Fixture comparisons demonstrate plumbing, not model intelligence. Live model quality and human semantic review are ${e(report.live_provider_status || "unverified")}.</div>${
+    `<div class="callout">Rules-only checks on synthetic orders. No model calls were made.</div>${
       report.systems
         ? `<div class="metric-grid">${Object.entries(report.systems)
             .map(

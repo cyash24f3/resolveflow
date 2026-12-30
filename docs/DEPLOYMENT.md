@@ -19,7 +19,7 @@ The hosted supervisor starts the migration process, then separate API and worker
 
 `REMOTE_DEPLOYMENT=true`, `DEMO_MODE=false`, `COOKIE_SECURE=true`, a TLS `DATABASE_URL`, distinct strong session/role secrets, and the provider settings from `render.yaml`. `PUBLIC_DEMO_ENABLED=true` enables isolated guest workspaces; it does not enable the loopback-only local demo endpoint.
 
-Set `PROVIDER_API_KEY` to a key for a Google AI Studio free-tier project. The configured model preference is `gemini-3.8-flash`, followed by `gemini-3.6-flash` and `gemini-3.5-flash-lite`. Free quotas vary by account/model. Every actual provider call records its model; exhausted configured models produce a visible retryable failure. No paid model or fixture is automatically selected.
+Set `PROVIDER_API_KEY` in Render. Set `PROVIDER_MODEL=gemini-3.5-flash-lite` and `PROVIDER_FALLBACK_MODELS=["gemini-3.1-flash-lite"]`. Rules are the default. A failed AI investigation stays visible. Restarting with rules creates a separate request with a new approval.
 
 ## Limits
 

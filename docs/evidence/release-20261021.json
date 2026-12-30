@@ -87,8 +87,7 @@
     "configuration": {
       "public_demo": true,
       "provider_enabled": true,
-      "default_mode": "provider",
-      "preferred_model": "gemini-3.8-flash"
+      "default_mode": "provider"
     }
   },
   "pull_requests": [

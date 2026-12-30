@@ -46,11 +46,10 @@ def main():
         )
         panel = page.locator("#bench-dialog")
         panel.wait_for(state="visible")
-        assert "20 fresh messages" in panel.inner_text()
-        panel.locator("summary").filter(has_text="Review misses").first.click()
-        assert panel.locator("article:visible").count() > 0
-        panel.locator("summary").filter(has_text="Compare decisions").click()
-        assert "C08" in panel.inner_text()
+        assert panel.locator(".bench-flow section").count() == 3
+        assert panel.locator("details, summary").count() == 0
+        for text in ("Gemini 3.5 Flash Lite", "18/20", "12/20", "100/100", "1 entry"):
+            assert text in panel.inner_text()
         page.set_viewport_size({"width": 340, "height": 750})
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         page.set_viewport_size({"width": 1440, "height": 1000})
@@ -155,7 +154,7 @@ def main():
             "rejected_effects": 0,
             "cross_visitor_access_blocked": True,
             "mobile_overflow": False,
-            "benchmark_comparisons": True,
+            "benchmark_summary": True,
             "browser_errors": errors,
             "url": args.base_url,
         }

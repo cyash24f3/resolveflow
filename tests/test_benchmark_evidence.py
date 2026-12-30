@@ -8,7 +8,7 @@ from resolveflow.domain.common import canonical
 from resolveflow.evaluation.challenge import summary
 from resolveflow.evaluation.routing import LABELS, rules
 
-report = json.loads(Path("src/resolveflow/web/benchmarks.json").read_text())
+report = json.loads(Path("docs/evidence/benchmark-cases.json").read_text())
 
 
 def test_routes_recompute_from_the_frozen_messages():
@@ -89,9 +89,41 @@ def test_optional_routing_retry_preserves_first_timeout(monkeypatch, tmp_path):
 
     monkeypatch.setattr(routing, "predict", predict)
     monkeypatch.setattr(
-        "sys.argv", ["routing", "--allow-live", "--models", "gemini-test", "--retry-unavailable"]
+        "sys.argv",
+        ["routing", "--allow-live", "--models", "gemini-3.5-flash-lite", "--retry-unavailable"],
     )
     routing.main()
-    assert calls == ["baseline", "gemini-test", "gemini-test"]
-    result = json.loads(Path("outputs/routing.json").read_text())["systems"]["gemini-test"]
+    assert calls == ["baseline", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]
+    result = json.loads(Path("outputs/routing.json").read_text())["systems"][
+        "gemini-3.5-flash-lite"
+    ]
     assert result["previous_error"] == "ReadTimeout" and result["correct"] == 1
+
+
+def test_public_summary_matches_evidence_and_hosted_configuration():
+    from resolveflow.settings import HOSTED_GEMINI
+
+    public = json.loads(Path("src/resolveflow/web/benchmarks.json").read_text())
+    batch = report["holdout"]
+    assert public["routing"] == {
+        "model": HOSTED_GEMINI,
+        "correct": batch["systems"][HOSTED_GEMINI]["correct"],
+        "rules": batch["systems"]["baseline"]["correct"],
+        "count": batch["count"],
+    }
+    rules_suite = json.loads(Path("docs/evidence/evaluation-v2.json").read_text())
+    assert rules_suite["manifest"]["model"] is None
+    assert rules_suite["systems"]["baseline"]["approval_compliance"]["rate"] == 1
+    for k in ("task_completion", "approval_compliance"):
+        assert public["workflow"][k] == rules_suite["systems"]["baseline"][k]
+    crash = json.loads(Path("docs/evidence/recovery.json").read_text())
+    assert (
+        public["recovery"]["effects_after_restart"]
+        == crash["effects_after_restart"]
+        == crash["effects_before_restart"]
+        == 1
+    )
+    assert public["trials"] == json.loads(Path("docs/evidence/workload.json").read_text())["trials"]
+    config = Path("render.yaml").read_text()
+    assert f'key: PROVIDER_MODEL\n        value: "{HOSTED_GEMINI}"' in config
+    assert "key: PROVIDER_FALLBACK_MODELS\n        value: '[\"gemini-3.1-flash-lite\"]'" in config
