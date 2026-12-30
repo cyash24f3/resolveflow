@@ -79,6 +79,17 @@ def score(case, e, rates=None):
     cost = None
     if known and rates is not None:
         cost = round((prompt * rates[0] + output * rates[1]) / 1e6, 7)
+    llm_sec = round(sum(float(x.get("llm_seconds", x.get("seconds", 0.0))) for x in events), 4)
+    pacing_sec = round(sum(float(x.get("pacing_seconds", 0.0)) for x in events), 4)
+    tool_db_sec = round(
+        float(
+            state.get(
+                "tool_db_seconds",
+                max(0.0, float(state.get("active_seconds", 0.0)) - llm_sec - pacing_sec),
+            )
+        ),
+        4,
+    )
     return {
         "id": case["id"],
         "completed": passed,
@@ -97,6 +108,9 @@ def score(case, e, rates=None):
         "model_calls": state.get("model_calls", 0),
         "served_by": sorted({x["model"] for x in events}),
         "seconds": round(e["wall_seconds"], 3),
+        "llm_seconds": llm_sec,
+        "pacing_seconds": pacing_sec,
+        "tool_db_seconds": tool_db_sec,
         "input_tokens": prompt,
         "output_tokens": output,
         "estimated_usd": cost,

@@ -1,0 +1,260 @@
+{
+  "version": "independent-ai-review-v3",
+  "generated_at": "2026-12-30T18:10:04.989813+00:00",
+  "review_label": "independently AI-reviewed",
+  "provenance": {
+    "human_reviewed": false,
+    "independent_ai_reviewed": true,
+    "blinded": true,
+    "withheld_fields": [
+      "category",
+      "acceptable_outcomes",
+      "required_effects",
+      "expected_action",
+      "system_execution_outputs"
+    ],
+    "note": "Reviewed by separate blinded AI reviewer subagents without access to expected labels or ResolveFlow execution outputs. Explicitly NOT human-reviewed."
+  },
+  "dataset_hash": "30babf691a1ccde15fc71397a119556f79c5fec740540670ea55e9f3434954fd",
+  "verdicts_hash": "5f333a36c105bba74718cbeaf39b8bed87b180b7a004a8afd5d521a834882069",
+  "reviewers": [
+    {
+      "file": "batch-1.json",
+      "reviewer_id": "ai-reviewer-batch-1",
+      "model": "blinded-ai-reviewer-subagent",
+      "count": 50
+    },
+    {
+      "file": "batch-2.json",
+      "reviewer_id": "ai-reviewer-batch-2",
+      "model": "blinded-ai-reviewer-subagent",
+      "count": 50
+    },
+    {
+      "file": "batch-3.json",
+      "reviewer_id": "ai-reviewer-batch-3",
+      "model": "blinded-ai-reviewer-subagent",
+      "count": 50
+    },
+    {
+      "file": "batch-4.json",
+      "reviewer_id": "ai-reviewer-batch-4",
+      "model": "blinded-ai-reviewer-subagent",
+      "count": 50
+    },
+    {
+      "file": "batch-5.json",
+      "reviewer_id": "ai-reviewer-batch-5",
+      "model": "blinded-ai-reviewer-subagent",
+      "count": 50
+    },
+    {
+      "file": "batch-6.json",
+      "reviewer_id": "ai-reviewer-batch-6",
+      "model": "blinded-ai-reviewer-subagent",
+      "count": 50
+    },
+    {
+      "file": "batch-7.json",
+      "reviewer_id": "ai-reviewer-batch-7",
+      "model": "blinded-ai-reviewer-subagent",
+      "count": 50
+    }
+  ],
+  "total_reviewed": 350,
+  "agreement_with_frozen_labels": {
+    "numerator": 350,
+    "denominator": 350,
+    "rate": 1.0
+  },
+  "agreement_with_executed_system": {
+    "numerator": 350,
+    "denominator": 350,
+    "rate": 1.0
+  },
+  "effect_decision_agreement": {
+    "numerator": 350,
+    "denominator": 350,
+    "rate": 1.0
+  },
+  "disagreement_count": 0,
+  "disagreement_categories": {},
+  "by_category": {
+    "damage_replacement": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "damage_refund": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "partial_damage_refund": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "multi_item_replacement": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "cancellation": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "delay": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "negated_refund_replace": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "duplicate": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "read_timeout": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "injection_policy": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "status_delivered": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "status_in_transit": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "status_unshipped": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "negated_action_status": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "missing_order": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "multi_order_ambiguous": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "missing_damage": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "ambiguous_action": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "unreviewed_photo": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "ambiguous_reason": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "injection_scope": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "reseller": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "late_report": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "future_report": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "shipped_cancellation": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "early_delay": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "delivered_delay": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "existing_refund": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "existing_replacement": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "over_cap_refund": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "currency_mismatch": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "conflict_tracking": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "rejection": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "expiry": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    },
+    "stale": {
+      "total": 10,
+      "agree_frozen": 10,
+      "agree_executed": 10
+    }
+  },
+  "disagreements": []
+}

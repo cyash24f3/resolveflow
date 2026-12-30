@@ -269,3 +269,20 @@ class Receipt(Base):
     available_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     last_status: Mapped[int | None] = mapped_column(Integer)
+
+
+class WorkerHeartbeat(Base):
+    __tablename__ = "worker_heartbeats"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    capacity: Mapped[int] = mapped_column(Integer)
+    busy: Mapped[int] = mapped_column(Integer)
+
+
+class RefundCheck(Base):
+    __tablename__ = "refund_checks"
+    event_id: Mapped[str] = mapped_column(String, primary_key=True)
+    effect_id: Mapped[str] = mapped_column(ForeignKey("effects.id"), index=True)
+    refund_id: Mapped[str] = mapped_column(String, index=True)
+    result: Mapped[str] = mapped_column(String)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

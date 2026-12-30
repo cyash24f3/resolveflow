@@ -55,6 +55,22 @@
         }
       }
     },
+    "/api/v1/webhooks/stripe": {
+      "post": {
+        "summary": "Stripe Webhook",
+        "operationId": "stripe_webhook_api_v1_webhooks_stripe_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ready": {
       "get": {
         "summary": "Ready",
@@ -67,6 +83,9 @@
                 "schema": {}
               }
             }
+          },
+          "503": {
+            "description": "Service degraded or unavailable"
           }
         }
       }
@@ -292,6 +311,20 @@
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/updates": {
+      "get": {
+        "summary": "Stream Updates",
+        "operationId": "stream_updates_api_v1_updates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {}
             }
           }
         }
@@ -578,6 +611,43 @@
         }
       }
     },
+    "/api/v1/proposals/{proposal_id}/estimate": {
+      "get": {
+        "summary": "Refund Estimate",
+        "operationId": "refund_estimate_api_v1_proposals__proposal_id__estimate_get",
+        "parameters": [
+          {
+            "name": "proposal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Proposal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/runs/{run_id}/cancel": {
       "post": {
         "summary": "Cancel",
@@ -821,6 +891,63 @@
         }
       }
     },
+    "/api/v1/metrics/requests": {
+      "get": {
+        "summary": "Request Metrics",
+        "operationId": "request_metrics_api_v1_metrics_requests_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(fixture|baseline|provider)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sample": {
       "get": {
         "summary": "Sample",
@@ -878,7 +1005,7 @@
             "type": "string",
             "pattern": "^(fixture|baseline|provider)$",
             "title": "Mode",
-            "default": "fixture"
+            "default": "baseline"
           },
           "idempotency_key": {
             "type": "string",

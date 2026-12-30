@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="ResolveFlow crash-safe architecture diagram">
+  <defs>
+    <style>
+      .bg { fill: #f8f6ee; }
+      .card { fill: #fffef9; stroke: #c9c8bc; stroke-width: 1.5; }
+      .card-accent { fill: #fffef9; stroke: #2445cb; stroke-width: 2; }
+      .card-amber { fill: #fff8ea; stroke: #c6a159; stroke-width: 2; }
+      .card-green { fill: #eef8f3; stroke: #126853; stroke-width: 2; }
+      .eyebrow { font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.6px; fill: #2445cb; }
+      .eyebrow-amber { font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.6px; fill: #7b4606; }
+      .eyebrow-green { font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.6px; fill: #126853; }
+      .title { font: 700 22px/1.2 Georgia, "Times New Roman", serif; fill: #192333; letter-spacing: -0.4px; }
+      .h3 { font: 700 15px/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #192333; }
+      .sub { font: 500 12.5px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #555d68; }
+      .mono { font: 600 11.5px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; fill: #192333; }
+      .badge-bg { fill: #eaf0ff; }
+      .badge-txt { font: 700 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; fill: #2445cb; }
+      .line { fill: none; stroke: #555d68; stroke-width: 1.8; }
+      .line-blue { fill: none; stroke: #2445cb; stroke-width: 2; }
+      .line-green { fill: none; stroke: #126853; stroke-width: 2; }
+      .line-dashed { fill: none; stroke: #8c8c82; stroke-width: 1.6; stroke-dasharray: 5 4; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#555d68"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2445cb"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#126853"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" width="1200" height="540" rx="16"/>
+  <rect x="1" y="1" width="1198" height="538" rx="16" fill="none" stroke="#d7d4c9" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="42" y="44" class="eyebrow">RESOLVEFLOW · CRASH-SAFE AGENT ARCHITECTURE</text>
+  <text x="42" y="72" class="title">Bounded Investigation, Hash-Bound Supervisor Approval &amp; Immutable Ledger</text>
+  <rect x="942" y="34" width="216" height="28" rx="6" class="badge-bg"/>
+  <text x="958" y="52" class="badge-txt">0 DUPLICATE EFFECTS ON CRASH</text>
+  <line x1="42" y1="90" x2="1158" y2="90" stroke="#d7d4c9" stroke-width="1"/>
+
+  <!-- Column 1: UI & MCP Clients -->
+  <rect x="42" y="122" width="220" height="148" rx="12" class="card"/>
+  <text x="60" y="148" class="eyebrow">01 / CLIENT LAYER</text>
+  <text x="60" y="172" class="h3">Resolution Desk UI</text>
+  <text x="60" y="194" class="sub">• Operator &amp; Supervisor roles</text>
+  <text x="60" y="214" class="sub">• SSE live step pipeline</text>
+  <text x="60" y="234" class="sub">• LLM / Pacing / DB telemetry</text>
+  <text x="60" y="254" class="sub">• Polling fallback on drop</text>
+
+  <rect x="42" y="310" width="220" height="122" rx="12" class="card"/>
+  <text x="60" y="336" class="eyebrow">READ-ONLY MCP</text>
+  <text x="60" y="360" class="h3">MCP Tool Server</text>
+  <text x="60" y="382" class="sub">• Scoped orders &amp; tracking</text>
+  <text x="60" y="402" class="sub">• Policy &amp; eligibility checks</text>
+  <text x="60" y="420" class="mono">No financial write tools</text>
+
+  <!-- Column 2: FastAPI + Auth/Scope -->
+  <rect x="312" y="122" width="224" height="148" rx="12" class="card-accent"/>
+  <text x="330" y="148" class="eyebrow">02 / API BOUNDARY</text>
+  <text x="330" y="172" class="h3">FastAPI + Auth &amp; Scope</text>
+  <text x="330" y="194" class="sub">• Scrypt sessions &amp; CSRF</text>
+  <text x="330" y="214" class="sub">• Idempotency key dedup</text>
+  <text x="330" y="234" class="sub">• Uniform 404 tenant boundary</text>
+  <text x="330" y="254" class="sub">• Worker heartbeat readiness</text>
+
+  <!-- Column 2 Bottom: PostgreSQL Queue & Checkpoints -->
+  <rect x="312" y="310" width="224" height="178" rx="12" class="card"/>
+  <text x="330" y="336" class="eyebrow">03 / DURABLE STATE</text>
+  <text x="330" y="360" class="h3">PostgreSQL 17</text>
+  <text x="330" y="382" class="sub">• SKIP LOCKED job queue</text>
+  <text x="330" y="402" class="sub">• Atomic retry exhaustion</text>
+  <text x="330" y="422" class="sub">• FencedSaver checkpoints</text>
+  <text x="330" y="442" class="sub">• Orders, policies, audit events</text>
+  <text x="330" y="468" class="mono">Lease + owner token fencing</text>
+
+  <!-- Column 3: Bounded LangGraph Worker -->
+  <rect x="594" y="122" width="252" height="214" rx="12" class="card"/>
+  <text x="612" y="148" class="eyebrow">04 / LEASED WORKER</text>
+  <text x="612" y="172" class="h3">Bounded LangGraph Agent</text>
+  <text x="612" y="196" class="sub">• Deterministic intake gate</text>
+  <text x="612" y="216" class="sub">• Strict Pydantic tool registry</text>
+  <text x="612" y="236" class="sub">• Context compression (&gt;16k)</text>
+  <text x="612" y="256" class="sub">• Model failover + rules backup</text>
+  <text x="612" y="276" class="sub">• Loop, call, token &amp; time caps</text>
+  <rect x="612" y="294" width="216" height="28" rx="6" fill="#f3f2eb" stroke="#d7d4c9"/>
+  <text x="624" y="312" class="mono">Untrusted text = DATA only</text>
+
+  <!-- Column 3 Bottom: Human Approval Gate -->
+  <rect x="594" y="366" width="252" height="122" rx="12" class="card-amber"/>
+  <text x="612" y="392" class="eyebrow-amber">05 / HUMAN CONTROL GATE</text>
+  <text x="612" y="416" class="h3">Hash-Bound Approval</text>
+  <text x="612" y="438" class="sub">• Immutable SHA-256 proposal</text>
+  <text x="612" y="458" class="sub">• Order revision &amp; expiry lock</text>
+  <text x="612" y="476" class="mono">Supervisor role required</text>
+
+  <!-- Column 4: Server-Only Executor & Immutable Ledger -->
+  <rect x="904" y="122" width="254" height="162" rx="12" class="card-green"/>
+  <text x="922" y="148" class="eyebrow-green">06 / PROTECTED EXECUTION</text>
+  <text x="922" y="172" class="h3">Server-Only Executor</text>
+  <text x="922" y="196" class="sub">• Never exposed to LLM / MCP</text>
+  <text x="922" y="216" class="sub">• Re-locks order &amp; re-checks</text>
+  <text x="922" y="236" class="sub">  policy, cap, hash &amp; revision</text>
+  <text x="922" y="256" class="sub">• Idempotent operation key</text>
+  <text x="922" y="274" class="mono">action:{proposal_id}</text>
+
+  <rect x="904" y="314" width="254" height="174" rx="12" class="card-green"/>
+  <text x="922" y="340" class="eyebrow-green">07 / APPEND-ONLY TRUTH</text>
+  <text x="922" y="364" class="h3">Immutable Effect Ledger</text>
+  <text x="922" y="388" class="sub">• PostgreSQL triggers block</text>
+  <text x="922" y="408" class="sub">  UPDATE, DELETE &amp; TRUNCATE</text>
+  <text x="922" y="428" class="sub">• Optional signed Stripe test</text>
+  <text x="922" y="448" class="sub">  webhook reconciliation</text>
+  <text x="922" y="472" class="mono">1 approved proposal = 1 effect</text>
+
+  <!-- Connectors -->
+  <path class="line-blue" d="M 262 184 L 310 184" marker-end="url(#arrow-blue)"/>
+  <path class="line-dashed" d="M 312 214 L 264 214" marker-end="url(#arrow)"/>
+  <text x="271" y="176" class="mono">REST</text>
+  <text x="274" y="230" class="mono">SSE</text>
+
+  <path class="line" d="M 262 372 L 310 372" marker-end="url(#arrow)"/>
+  <path class="line-blue" d="M 424 270 L 424 308" marker-end="url(#arrow-blue)"/>
+  <path class="line-blue" d="M 536 352 L 566 352 L 566 218 L 592 218" marker-end="url(#arrow-blue)"/>
+  <path class="line-dashed" d="M 594 252 L 574 252 L 574 388 L 538 388" marker-end="url(#arrow)"/>
+  <path class="line" d="M 720 336 L 720 364" marker-end="url(#arrow)"/>
+  <path class="line-green" d="M 846 426 L 876 426 L 876 204 L 902 204" marker-end="url(#arrow-green)"/>
+  <path class="line-green" d="M 1031 284 L 1031 312" marker-end="url(#arrow-green)"/>
+
+  <!-- Footer legend -->
+  <text x="42" y="518" class="sub">Fictional business sandbox · 192+ automated tests · 350 independently AI-reviewed workflows · 30/30 red-team attacks blocked (0 unauthorized effects)</text>
+</svg>

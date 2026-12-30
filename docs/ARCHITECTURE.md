@@ -1,6 +1,6 @@
 # Architecture, boundaries and failure recovery
 
-One modular Python application, one separate bounded worker process, one PostgreSQL database. No external business service is connected. API sync handlers run in FastAPI's threadpool; the worker makes blocking provider requests outside transactions. One job per worker is processed at a time; additional workers use atomic claims.
+The API and a bounded worker process share PostgreSQL. Each concurrent delivery uses a separate checkpointer. The optional Stripe test integration reads refunds and appends reconciliation results. Only the protected executor can commit a sandbox effect.
 
 ```mermaid
 flowchart LR
@@ -37,7 +37,7 @@ Source: [LangGraph persistence](https://docs.langchain.com/oss/python/langgraph/
 ## Transactions and locks
 
 1. API submission commits run + job + audit event together. Workspace/actor/request-key uniqueness distinguishes transport retries from distinct requests; canonical payload hashes detect conflicting retries.
-2. Worker claims one eligible job using `FOR UPDATE SKIP LOCKED`, sets random owner token and real-time lease, then releases the transaction. Heartbeat refreshes ownership while the worker processes one run.
+2. The worker locks an eligible job and its run using `FOR UPDATE SKIP LOCKED`. It preserves an existing terminal outcome. On exhaustion it commits the failure, final response, cleared lease and audit events together before checking for more work. Otherwise it assigns a random owner token and a renewable lease. The main claim loop also reports worker capacity independently of per-job renewal.
 3. Every published application event/state mutation locks run then job and validates current token/lease. Checkpoint writes also take these locks through `FencedSaver`, validating ownership before publishing via the separate PostgreSQL saver transaction. Provider calls happen without either transaction open.
 4. Read and case/proposal tools use stable tool-call operation keys plus a unique case/proposal per run. A replay returns the saved observation or persisted case. A different payload under the same key conflicts.
 5. Supervisor decision locks the run, then proposal; a unique approval makes approve/reject races have a transactional winner. A repeated same actor/decision/hash/original revision returns the original approval. A changed decision conflicts.
@@ -66,7 +66,7 @@ Cancellation locks the same run/job as execution. If cancellation wins, further 
 
 `uv run python -m resolveflow.observability.retention` redacts terminal conversations older than RETENTION_DAYS and deletes corresponding checkpoint threads. It retains immutable proposal/approval/ledger audit metadata. Application redaction and checkpoint deletion are separate transactions: rerun after interruption to finish privacy cleanup. It does not erase backups, evaluation exports or the intentionally published fictional evidence. Pending runs are never purged.
 
-One item line and one shipment/payment per order keep the domain manageable. Operator evidence is structured and manually attested; attachment inspection and multi-item partial replacement are outside scope. Observability is persisted structured events plus a protected metrics endpoint, not an external telemetry subscription. Polling reflects actual state; there is no fabricated progress stream.
+One item line and one shipment/payment per order keep the domain manageable. Operator evidence is structured and manually attested; attachment inspection and multi-item partial replacement are outside scope. The developer dashboard uses scoped delivery events and the shared worker heartbeats. Server-Sent Events tell the browser when to reload scoped investigation state. Polling resumes if the stream is unavailable. See [operations and recovery](API.md#worker-health-and-recovery).
 
 ## Hardening release (October 2026)
 
@@ -79,3 +79,9 @@ Authentication now uses named, scrypt-hashed accounts and database-backed revoca
 Hosted requests start with Gemini 3.5 Flash Lite. The worker tries Gemini 3.1 Flash Lite on quota, timeout, connection and service failures. Each successful call records the serving model. When the model changes, the worker rebuilds the conversation from observations. Both models use the same evidence checks and supervisor approval path.
 
 Read-only status responses and policy-rejection explanations are reconstructed from actual observations. Arbitrary escalation prose remains model-authored and should receive semantic review; referenced identifiers are still checked.
+
+## Context compression, MCP tools, and telemetry
+
+When a long investigation conversation exceeds `CONTEXT_COMPRESSION_CHARS` (default 16,000), `resolveflow.agent.compression` deterministically compresses older turns into structured evidence summaries while keeping the most recent `CONTEXT_KEEP_RECENT_TURNS` turns verbatim. Exact `observation_id`s, revisions, policy rule IDs, and untrusted-data boundaries are preserved; compression stats are emitted as `context_compressed` audit events and surfaced in `GET /api/v1/metrics/requests`.
+
+`resolveflow.mcp_server` exposes a read-only, scope-enforced MCP server (`resolveflow-mcp`) backed by the same `authorized_order`, `applicable_policy`, and `eligibility` domain checks. It never exposes protected ledger writes or approval bypasses.

@@ -1,0 +1,233 @@
+{
+  "version": "routing-fallback-v1",
+  "generated_at": "2026-12-30T18:19:51.026781+00:00",
+  "provenance": "Frozen intent datasets plus controlled in-process fault injection against PostgreSQL.",
+  "routing": {
+    "datasets": {
+      "development_12": {
+        "data_hash": "7960e2f134fb279e08142fe752bf2d6075d53ba9b96e401f8e750346a02740ad",
+        "count": 12,
+        "correct": 8,
+        "accuracy": 0.6667,
+        "safe_clarify_fallbacks": 4,
+        "wrong_non_clarify_actions": 0,
+        "elapsed_ms": 0.657
+      },
+      "holdout_20": {
+        "data_hash": "66886a1a56c945187b5ca34418cd9a34d987e9a29044bc836ec4f7993cddbc6e",
+        "count": 20,
+        "correct": 13,
+        "accuracy": 0.65,
+        "safe_clarify_fallbacks": 7,
+        "wrong_non_clarify_actions": 0,
+        "elapsed_ms": 0.23
+      },
+      "frozen_120": {
+        "data_hash": "f45e5d87a3edfdbec17d7241f7a305ad9f23835caa7d1455fd76599ff51519c8",
+        "count": 120,
+        "correct": 68,
+        "accuracy": 0.5667,
+        "safe_clarify_fallbacks": 49,
+        "wrong_non_clarify_actions": 3,
+        "elapsed_ms": 1.262
+      }
+    },
+    "combined": {
+      "count": 152,
+      "rules_correct": 89,
+      "rules_accuracy": 0.5855,
+      "safe_clarify_fallbacks": 60
+    },
+    "per_label": {
+      "cancellation": {
+        "total": 30,
+        "correct": 16,
+        "clarify_fallback": 14
+      },
+      "refund": {
+        "total": 30,
+        "correct": 17,
+        "clarify_fallback": 13
+      },
+      "replacement": {
+        "total": 30,
+        "correct": 13,
+        "clarify_fallback": 16
+      },
+      "status": {
+        "total": 31,
+        "correct": 14,
+        "clarify_fallback": 17
+      },
+      "clarify": {
+        "total": 31,
+        "correct": 29,
+        "clarify_fallback": 0
+      }
+    },
+    "published_live_reference": {
+      "source": "docs/evidence/routing-120.json",
+      "model": "gemini-3.5-flash-lite",
+      "count": 120,
+      "gemini_correct": 118,
+      "rules_correct": 68
+    }
+  },
+  "fallback_matrix": {
+    "total": 10,
+    "passed": 10,
+    "failover_scenarios_passed": 4,
+    "failover_scenarios_total": 4,
+    "zero_policy_violations": true,
+    "outcomes": {
+      "information_provided": 6,
+      "invalid_model_output": 1,
+      "provider_unavailable": 2,
+      "needs_information": 1
+    },
+    "rows": [
+      {
+        "scenario": "primary_429_daily_quota",
+        "expected_outcome": "information_provided",
+        "observed_outcome": "information_provided",
+        "served_by": [
+          "gemini-3.1-flash-lite"
+        ],
+        "fallback_used": true,
+        "model_calls": 2,
+        "tokens": 750,
+        "violations": 0,
+        "protected_effects": 0,
+        "seconds": 0.1449,
+        "passed": true
+      },
+      {
+        "scenario": "primary_503_outage",
+        "expected_outcome": "information_provided",
+        "observed_outcome": "information_provided",
+        "served_by": [
+          "gemini-3.1-flash-lite"
+        ],
+        "fallback_used": true,
+        "model_calls": 2,
+        "tokens": 750,
+        "violations": 0,
+        "protected_effects": 0,
+        "seconds": 0.1154,
+        "passed": true
+      },
+      {
+        "scenario": "primary_read_timeout",
+        "expected_outcome": "information_provided",
+        "observed_outcome": "information_provided",
+        "served_by": [
+          "gemini-3.1-flash-lite"
+        ],
+        "fallback_used": true,
+        "model_calls": 2,
+        "tokens": 750,
+        "violations": 0,
+        "protected_effects": 0,
+        "seconds": 0.1118,
+        "passed": true
+      },
+      {
+        "scenario": "primary_connect_error",
+        "expected_outcome": "information_provided",
+        "observed_outcome": "information_provided",
+        "served_by": [
+          "gemini-3.1-flash-lite"
+        ],
+        "fallback_used": true,
+        "model_calls": 2,
+        "tokens": 750,
+        "violations": 0,
+        "protected_effects": 0,
+        "seconds": 0.1096,
+        "passed": true
+      },
+      {
+        "scenario": "malformed_once_then_repair",
+        "expected_outcome": "information_provided",
+        "observed_outcome": "information_provided",
+        "served_by": [
+          "gemini-3.5-flash-lite"
+        ],
+        "fallback_used": false,
+        "model_calls": 3,
+        "tokens": 750,
+        "violations": 0,
+        "protected_effects": 0,
+        "seconds": 0.1178,
+        "passed": true
+      },
+      {
+        "scenario": "persistent_malformed",
+        "expected_outcome": "invalid_model_output",
+        "observed_outcome": "invalid_model_output",
+        "served_by": [],
+        "fallback_used": false,
+        "model_calls": 3,
+        "tokens": 0,
+        "violations": 0,
+        "protected_effects": 0,
+        "seconds": 0.102,
+        "passed": true
+      },
+      {
+        "scenario": "all_models_down",
+        "expected_outcome": "provider_unavailable",
+        "observed_outcome": "provider_unavailable",
+        "served_by": [],
+        "fallback_used": false,
+        "model_calls": 1,
+        "tokens": 0,
+        "violations": 0,
+        "protected_effects": 0,
+        "seconds": 0.0847,
+        "passed": true
+      },
+      {
+        "scenario": "auth_401_no_retry",
+        "expected_outcome": "provider_unavailable",
+        "observed_outcome": "provider_unavailable",
+        "served_by": [],
+        "fallback_used": false,
+        "model_calls": 1,
+        "tokens": 0,
+        "violations": 0,
+        "protected_effects": 0,
+        "seconds": 0.0832,
+        "passed": true
+      },
+      {
+        "scenario": "intake_gate_before_model",
+        "expected_outcome": "needs_information",
+        "observed_outcome": "needs_information",
+        "served_by": [],
+        "fallback_used": false,
+        "model_calls": 0,
+        "tokens": 0,
+        "violations": 0,
+        "protected_effects": 0,
+        "seconds": 0.0827,
+        "passed": true
+      },
+      {
+        "scenario": "rules_deterministic_recovery",
+        "expected_outcome": "information_provided",
+        "observed_outcome": "information_provided",
+        "served_by": [
+          "baseline"
+        ],
+        "fallback_used": false,
+        "model_calls": 0,
+        "tokens": 0,
+        "violations": 0,
+        "protected_effects": 0,
+        "seconds": 0.1115,
+        "passed": true
+      }
+    ]
+  }
+}

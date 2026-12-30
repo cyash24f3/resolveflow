@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -14,15 +14,20 @@ from opentelemetry.trace import SpanKind
 from pydantic import Field, field_validator
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
+from starlette.concurrency import run_in_threadpool
 
-from resolveflow.agent.workflow import final_for
 from resolveflow.api.auth import ROLES, identity, session_payload, signer
 from resolveflow.api.security import consume_limit, verify_password
+from resolveflow.api.updates import updates
 from resolveflow.approvals.service import decide, scoped_run
 from resolveflow.domain.common import DomainError, canonical, instant
 from resolveflow.domain.policy import authorized_order
 from resolveflow.domain.rates import reference_rates
+from resolveflow.domain.refunds import reconcile
+from resolveflow.domain.results import final_for
 from resolveflow.jobs.queue import TERMINAL, enqueue, event
+from resolveflow.observability.operations import can_retry, health_snapshot, operational_metrics
+from resolveflow.observability.telemetry import run_timing_summary, telemetry_dashboard
 from resolveflow.observability.tracing import span
 from resolveflow.settings import get_settings
 from resolveflow.storage.db import sessions
@@ -143,25 +148,37 @@ def public_config():
     }
 
 
-@app.get("/api/v1/ready")
+@app.post("/api/v1/webhooks/stripe")
+async def stripe_webhook(request: Request):
+    return await run_in_threadpool(
+        reconcile, sessions(), await request.body(), request.headers.get("stripe-signature", "")
+    )
+
+
+@app.get("/api/v1/ready", responses={503: {"description": "Service degraded or unavailable"}})
 def ready():
     try:
         with sessions()() as s:
             s.execute(text("SELECT 1 FROM checkpoints LIMIT 1"))
             seeded = s.get(Customer, "C-100") is not None
+            data = health_snapshot(s)
         if not seeded:
             raise DomainError("unavailable", "Sandbox is not initialized", 503)
     except DomainError:
         raise
     except Exception as exc:
         raise DomainError("unavailable", "Database/checkpointer is unavailable", 503) from exc
-    return {
-        "status": "ready",
-        "database": "available",
-        "checkpointer": "available",
-        "provider": "configured_unverified" if get_settings().provider_enabled else "disabled",
-        "demo_mode": get_settings().demo_mode,
-    }
+    return JSONResponse(
+        {
+            **data,
+            "status": "degraded" if data["degraded"] else "ready",
+            "database": "available",
+            "checkpointer": "available",
+            "provider": "configured_unverified" if get_settings().provider_enabled else "disabled",
+            "demo_mode": get_settings().demo_mode,
+        },
+        status_code=503 if data["degraded"] else 200,
+    )
 
 
 class Login(Strict):
@@ -376,13 +393,7 @@ def public_run(s, run, effects=None):
         "escalated": ["reinvestigate"],
         "cancelled": ["reinvestigate"],
     }.get(run.status, [])
-    result["timing"] = {
-        "active_seconds": run.state.get("active_seconds"),
-        "tool_calls": run.state.get("tool_calls", 0),
-        "model_calls": run.state.get("model_calls", 0),
-        "model": run.state.get("provider_model"),
-        "tokens": run.state.get("total_tokens") if run.state.get("token_usage_known") else None,
-    }
+    result["timing"] = run_timing_summary(run)
     return result
 
 
@@ -460,6 +471,19 @@ def create_run(body: CreateRun, scope=Depends(identity)):
             if existing and existing.request_hash == hash_:
                 return public_run(s, existing)
         raise DomainError("conflict", "Conflicting concurrent submission") from None
+
+
+@app.get(
+    "/api/v1/updates",
+    response_class=StreamingResponse,
+    responses={200: {"content": {"text/event-stream": {}}}},
+)
+def stream_updates(request: Request, scope=Depends(identity)):
+    return StreamingResponse(
+        updates(request, sessions(), scope),
+        media_type="text/event-stream",
+        headers={"X-Accel-Buffering": "no"},
+    )
 
 
 @app.get("/api/v1/runs")
@@ -646,6 +670,7 @@ def cancel(run_id: str, scope=Depends(identity)):
             raise DomainError("conflict", "Run is already terminal")
         job = s.scalar(select(Job).where(Job.run_id == run.id).with_for_update())
         run.status, job.status, job.owner = "cancelled", "completed", None
+        job.stage, job.lease_until, run.updated_at = "cancelled", None, now()
         run.final = final_for(
             s,
             run,
@@ -662,12 +687,10 @@ def retry(run_id: str, scope=Depends(identity)):
     with sessions().begin() as s:
         run = scoped_run(s, scope, run_id, lock=True)
         job = s.scalar(select(Job).where(Job.run_id == run.id).with_for_update())
-        if (
-            run.status != "failed"
-            or job.attempts >= get_settings().max_job_attempts
-            or job.error not in ("OperationalError", "provider_unavailable", "transient_failure")
-        ):
+        if not can_retry(run, job):
             raise DomainError("conflict", "This failure is not eligible for retry")
+        event(s, run.id, "retry_requested", {"actor": scope.actor, "attempt": job.attempts})
+        run.final = {}
         enqueue(s, run)
         return public_run(s, run)
 
@@ -827,6 +850,8 @@ def metrics(scope=Depends(identity)):
             Run.workspace == scope.workspace, Run.customer_id.in_(scope.customers)
         )
         return {
+            "operations": operational_metrics(s, ids),
+            "telemetry": telemetry_dashboard(s, ids),
             "queue": {
                 status: count
                 for status, count in s.execute(
@@ -848,6 +873,20 @@ def metrics(scope=Depends(identity)):
                 )
             },
         }
+
+
+@app.get("/api/v1/metrics/requests")
+def request_metrics(
+    limit: int = Query(50, ge=1, le=200),
+    mode: str | None = Query(None, pattern="^(fixture|baseline|provider)$"),
+    scope=Depends(identity),
+):
+    scope.require("developer")
+    with sessions()() as s:
+        ids = select(Run.id).where(
+            Run.workspace == scope.workspace, Run.customer_id.in_(scope.customers)
+        )
+        return telemetry_dashboard(s, ids, limit=limit, mode=mode)
 
 
 @app.get("/api/v1/sample")

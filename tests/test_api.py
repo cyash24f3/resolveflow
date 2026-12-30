@@ -306,3 +306,165 @@ def test_quote_cannot_change_a_proposal_or_bypass_scope(client, make_run, work, 
     monkeypatch.setattr(reference_rates, "estimate", offline)
     assert client.get(url + "/estimate").status_code == 503
     assert client.get(url).json() == original
+
+
+def test_readiness_distinguishes_idle_stale_and_backlogged_workers(client, db, make_run):
+    from datetime import timedelta
+
+    from sqlalchemy import select
+
+    from resolveflow.observability.operations import pulse
+    from resolveflow.storage.models import Job, WorkerHeartbeat, now
+
+    factory, _, _ = db
+    assert client.get("/api/v1/ready").status_code == 503
+    assert client.get("/api/v1/health").status_code == 200
+    pulse(factory, "w", 0)
+    assert client.get("/api/v1/ready").json()["status"] == "ready"
+    with factory.begin() as s:
+        s.get(WorkerHeartbeat, "w").seen_at = now() - timedelta(hours=1)
+    assert client.get("/api/v1/ready").json()["active_workers"] == 0
+    pulse(factory, "w", 1)
+    make_run()
+    with factory.begin() as s:
+        s.scalar(select(Job)).available_at = now() - timedelta(hours=2)
+    response = client.get("/api/v1/ready")
+    assert response.status_code == 503
+    assert response.json()["status"] == "degraded"
+    assert response.json()["oldest_seconds"] >= 7200
+    with factory.begin() as s:
+        s.scalar(select(Job)).available_at = now() + timedelta(hours=2)
+    assert client.get("/api/v1/ready").json()["queue_depth"] == 0
+
+
+def test_metrics_and_controlled_retry(client, db, make_run, work):
+    from resolveflow.jobs.queue import claim
+    from resolveflow.jobs.worker import fail
+    from resolveflow.observability.operations import pulse
+
+    factory, _, _ = db
+    pulse(factory, "worker", 1)
+    run_id = make_run("Where is ORD-1001?", mode="baseline")
+    fail(factory, *claim(factory), "transient_failure")
+    headers = auth(client)
+    path = f"/api/v1/runs/{run_id}/retry"
+    assert client.get("/api/v1/metrics").status_code == 403
+    assert client.post(path, headers=headers).status_code == 403
+    headers = auth(client, "developer")
+    metrics = client.get("/api/v1/metrics").json()["operations"]
+    assert metrics["failures"][0]["can_retry"]
+    assert metrics["busy_slots"] == metrics["active_workers"] == 1
+    assert client.post(path, headers=headers).status_code == 200
+    assert client.post(path, headers=headers).status_code == 409
+    assert work().status == "completed"
+    metrics = client.get("/api/v1/metrics").json()["operations"]
+    assert metrics["retries"] == metrics["failed"] == 1
+    assert metrics["finished"] == 2 and not metrics["failures"]
+    assert metrics["processing_p95_seconds"] > 0 and metrics["queue_p95_seconds"] >= 0
+
+
+def test_stream_requires_login_and_filters_scope(client, db, make_run, scope):
+    from resolveflow.api.updates import snapshot
+
+    factory, _, _ = db
+    assert client.get("/api/v1/updates").status_code == 401
+    run_id = make_run()
+    before = snapshot(factory, scope)
+    make_run(customer="C-200")
+    assert snapshot(factory, scope) == before and before[0].id == run_id
+
+
+def test_stripe_sandbox_verified_idempotent_reconciliation(
+    client, db, make_run, work, supervisor, monkeypatch
+):
+    import hashlib
+    import hmac
+    import json
+    import time
+
+    import httpx
+    from sqlalchemy import select
+
+    from resolveflow.approvals.service import decide
+    from resolveflow.storage.models import Effect, Proposal, RefundCheck, record
+
+    factory, _, _ = db
+    make_run(message="ORD-1001 refund damaged lamp.")
+    run = work()
+    with factory.begin() as s:
+        p = s.get(Proposal, run.proposal_id)
+        decide(s, supervisor, p.id, "approve", p.revision, p.payload_hash)
+    work()
+    with factory() as s:
+        effect = s.scalar(select(Effect))
+        original = record(effect)
+    url = "/api/v1/webhooks/stripe"
+    assert client.post(url).status_code == 404
+    secret = "whsec_fixture_only"
+    monkeypatch.setattr(get_settings(), "stripe_webhook_secret", SecretStr(secret))
+    monkeypatch.setattr(get_settings(), "stripe_test_key", SecretStr("rk_test_fixture"))
+    refund = {
+        "object": "refund",
+        "id": "re_123",
+        "amount": effect.amount_minor,
+        "currency": effect.currency.lower(),
+        "metadata": {"resolveflow_effect_id": effect.id, "resolveflow_order_id": effect.order_id},
+        "status": "succeeded",
+    }
+    calls = []
+
+    def fetch(url, **kwargs):
+        assert url == "https://api.stripe.com/v1/refunds/re_123"
+        calls.append(url)
+        return httpx.Response(200, json=refund, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr("resolveflow.domain.refunds.httpx.get", fetch)
+
+    def send(event_id, age=0, live=False, tamper=False):
+        body = json.dumps(
+            {
+                "object": "event",
+                "id": event_id,
+                "type": "refund.updated",
+                "livemode": live,
+                "data": {"object": {"object": "refund", "id": "re_123"}},
+            }
+        ).encode()
+        stamp = str(int(time.time()) - age)
+        sig = hmac.new(secret.encode(), stamp.encode() + b"." + body, hashlib.sha256).hexdigest()
+        return client.post(
+            url,
+            content=body + (b" " if tamper else b""),
+            headers={"Stripe-Signature": f"t={stamp},v1={sig}"},
+        )
+
+    assert send("evt_1", tamper=True).status_code == 400
+    assert send("evt_1", live=True).status_code == 400
+    assert send("evt_1", age=900).status_code == 400
+    assert not calls
+    for _ in range(2):
+        assert send("evt_1").json()["result"] == "matched"
+    assert len(calls) == 1
+    refund["amount"] += 1
+    assert send("evt_2").json()["result"] == "mismatch"
+    with factory() as s:
+        assert len(list(s.scalars(select(RefundCheck)))) == 2
+        assert record(s.scalar(select(Effect))) == original
+
+
+def test_renewing_lease_with_no_progress_is_degraded(client, db, make_run):
+    from datetime import timedelta
+
+    from resolveflow.jobs.queue import claim
+    from resolveflow.observability.operations import pulse
+    from resolveflow.storage.models import Run, now
+
+    factory, _, _ = db
+    run_id = make_run()
+    claim(factory)
+    pulse(factory, "worker", 1)
+    with factory.begin() as s:
+        s.get(Run, run_id).updated_at = now() - timedelta(hours=1)
+    response = client.get("/api/v1/ready")
+    assert response.status_code == 503
+    assert response.json()["stalled_jobs"] == 1

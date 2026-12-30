@@ -32,7 +32,24 @@ jobs:
       - run: node --check src/resolveflow/web/app.js
       - run: uv run python -m resolveflow.cli init
       - run: uv run pytest -q
+      - name: Automated AI safety and policy regression gate
+        run: uv run pytest -q tests/test_ai_safety.py tests/test_redteam_eval.py tests/test_mcp_server.py tests/test_compression_and_telemetry.py
       - run: uv run python scripts/check_upgrade.py
       - run: uv run python -m resolveflow.evaluation.challenge
+      - run: uv run python -m resolveflow.evaluation.routing_benchmark
+      - run: uv run python -m resolveflow.evaluation.redteam --output outputs/redteam.json
       - run: uv run python -m resolveflow.evaluation.runner --split ci
       - run: uv run python scripts/recovery_demo.py
+      - run: uv run python scripts/mixed_workload.py --jobs 240
+      - run: uv run playwright install --with-deps chromium
+      - name: Exercise supervisor approval and rejection in Chromium
+        env:
+          RESOLVEFLOW_URL: http://127.0.0.1:8090
+        run: |
+          .venv/bin/python -m resolveflow.jobs.worker &
+          worker=$!
+          .venv/bin/uvicorn resolveflow.api.app:app --host 127.0.0.1 --port 8090 &
+          api=$!
+          trap 'kill "$worker" "$api" || true' EXIT
+          curl --retry 30 --retry-delay 1 --retry-all-errors -fsS "$RESOLVEFLOW_URL/api/v1/ready"
+          uv run python scripts/browser_smoke.py

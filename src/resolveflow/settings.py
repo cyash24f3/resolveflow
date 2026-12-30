@@ -39,11 +39,18 @@ class Settings(BaseSettings):
     max_tool_calls: int = Field(24, ge=1, le=60)
     max_total_tokens: int = Field(30000, ge=1000, le=100000)
     max_active_seconds: float = Field(240, ge=5, le=600)
+    context_compression_chars: int = Field(16000, ge=2000, le=60000)
+    context_keep_recent_turns: int = Field(4, ge=1, le=20)
+    model_pricing: dict[str, list[float]] = Field(default_factory=dict)
     job_lease_seconds: int = Field(90, ge=3, le=300)
     max_job_attempts: int = Field(3, ge=1, le=5)
+    worker_timeout_seconds: int = Field(45, ge=10, le=600)
+    queue_age_limit_seconds: int = Field(120, ge=1, le=3600)
     worker_idle_seconds: float = Field(0.5, ge=0.1, le=30)
     database_pool_size: int = Field(5, ge=1, le=10)
     database_max_overflow: int = Field(3, ge=0, le=10)
+    stripe_test_key: SecretStr = SecretStr("")
+    stripe_webhook_secret: SecretStr = SecretStr("")
     receipt_url: str = ""
     receipt_secret: SecretStr = SecretStr("")
     retention_days: int = Field(30, ge=1, le=365)
@@ -60,6 +67,22 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def secure_config(self):
+        for model, rates in self.model_pricing.items():
+            if (
+                not model
+                or len(rates) != 2
+                or any(not isinstance(r, int | float) or r < 0 for r in rates)
+            ):
+                raise ValueError(
+                    "model_pricing entries must map model name to [input_usd, output_usd] >= 0"
+                )
+        if self.stripe_test_key or self.stripe_webhook_secret:
+            if not self.stripe_test_key.get_secret_value().startswith(
+                ("rk_test_", "sk_test_")
+            ) or not self.stripe_webhook_secret.get_secret_value().startswith("whsec_"):
+                raise ValueError(
+                    "Configure a Stripe test key and a webhook signing secret together"
+                )
         if self.receipt_url:
             target = urlsplit(self.receipt_url)
             if (

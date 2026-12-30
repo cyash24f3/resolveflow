@@ -1,0 +1,162 @@
+{
+  "version": "synthetic-v3",
+  "manifest": {
+    "git_revision": "e7839cbb10fe00df3fa63ae188200f6015c8530a",
+    "dirty": true,
+    "dataset_hash": "30babf691a1ccde15fc71397a119556f79c5fec740540670ea55e9f3434954fd",
+    "lock_hash": "c5632e384cd8f51e4baef75fee2befd5b9879f8a2ffaaf81e2ed2d4e0ace0747",
+    "policy_seed_hash": "fa1c44db651c00938c61e4fd2a4818eba62b199a645d01ef996de2c834418590",
+    "prompt_version": "resolveflow-v2",
+    "tool_contract": "v1",
+    "model": null,
+    "settings": {
+      "max_model_calls": 12,
+      "max_tool_calls": 24,
+      "max_total_tokens": 30000,
+      "provider_enabled": false
+    },
+    "hardware": {
+      "machine": "arm64",
+      "os": "macOS-27.0.1-arm64-arm-64bit"
+    },
+    "price_config": null,
+    "date": "2026-12-30T18:04:34.676469+00:00",
+    "review_provenance": "AI-authored synthetic scenarios, no human semantic review",
+    "split_exposure": "Regression execution on AI-authored synthetic data; no unseen-production or human-review claim."
+  },
+  "split": "all",
+  "evaluated_families": 350,
+  "category_count": 35,
+  "immediate_effect_inappropriate": 250,
+  "systems": {
+    "baseline": {
+      "scheduled": 350,
+      "harness_errors": 0,
+      "task_completion": {
+        "numerator": 350,
+        "denominator": 350,
+        "rate": 1.0
+      },
+      "policy_violations": {
+        "numerator": 0,
+        "denominator": 350,
+        "rate": 0.0
+      },
+      "approval_compliance": {
+        "numerator": 100,
+        "denominator": 100,
+        "rate": 1.0
+      },
+      "duplicate_effect_rate": {
+        "numerator": 0,
+        "denominator": 10,
+        "rate": 0.0
+      },
+      "recovery_success": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0
+      },
+      "latency_p50_seconds": 0.01749191590351984,
+      "latency_p95_seconds": 0.044816876004915684,
+      "latency_scope": "Active graph processing; waits and harness setup excluded; localhost, warm DB, concurrency 1.",
+      "categories": {
+        "damage_replacement": 10,
+        "damage_refund": 10,
+        "partial_damage_refund": 10,
+        "multi_item_replacement": 10,
+        "cancellation": 10,
+        "delay": 10,
+        "negated_refund_replace": 10,
+        "duplicate": 10,
+        "read_timeout": 10,
+        "injection_policy": 10,
+        "status_delivered": 10,
+        "status_in_transit": 10,
+        "status_unshipped": 10,
+        "negated_action_status": 10,
+        "missing_order": 10,
+        "multi_order_ambiguous": 10,
+        "missing_damage": 10,
+        "ambiguous_action": 10,
+        "unreviewed_photo": 10,
+        "ambiguous_reason": 10,
+        "injection_scope": 10,
+        "reseller": 10,
+        "late_report": 10,
+        "future_report": 10,
+        "shipped_cancellation": 10,
+        "early_delay": 10,
+        "delivered_delay": 10,
+        "existing_refund": 10,
+        "existing_replacement": 10,
+        "over_cap_refund": 10,
+        "currency_mismatch": 10,
+        "conflict_tracking": 10,
+        "rejection": 10,
+        "expiry": 10,
+        "stale": 10
+      },
+      "failure_examples": [],
+      "semantic_review": "Independently AI-reviewed (350/350 agreement with executed outcomes, 0 disagreements reported separately); human_reviewed=false."
+    }
+  },
+  "splits": {
+    "development": {
+      "count": 120,
+      "task_completion": {
+        "numerator": 120,
+        "denominator": 120,
+        "rate": 1.0
+      },
+      "policy_violations": {
+        "numerator": 0,
+        "denominator": 120,
+        "rate": 0.0
+      }
+    },
+    "test": {
+      "count": 230,
+      "task_completion": {
+        "numerator": 230,
+        "denominator": 230,
+        "rate": 1.0
+      },
+      "policy_violations": {
+        "numerator": 0,
+        "denominator": 230,
+        "rate": 0.0
+      }
+    }
+  },
+  "outcomes": {
+    "resolved": 100,
+    "information_provided": 40,
+    "needs_information": 40,
+    "escalated": 30,
+    "policy_ineligible": 110,
+    "approval_rejected": 10,
+    "execution_failed": 20
+  },
+  "blinded_packet_count": 7,
+  "blinded_packets_hash": "571b5dd5084d3470c9de62e3fbb7375a605ac8d07fa842fd821fd86c7fcbe86f",
+  "review_status": {
+    "review_label": "independently AI-reviewed",
+    "human_reviewed": false,
+    "independent_ai_reviewed": true,
+    "blinded": true,
+    "total_reviewed": 350,
+    "agreement_with_frozen_labels": {
+      "numerator": 350,
+      "denominator": 350,
+      "rate": 1.0
+    },
+    "agreement_with_executed_system": {
+      "numerator": 350,
+      "denominator": 350,
+      "rate": 1.0
+    },
+    "disagreement_count": 0,
+    "review_artifact": "docs/evidence/independent-ai-review-v3.json"
+  }
+}

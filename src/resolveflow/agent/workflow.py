@@ -11,11 +11,13 @@ from sqlalchemy import select
 
 from resolveflow.agent.providers import Baseline, Fixture, Provider, required_clarification
 from resolveflow.domain.common import DomainError, Scope, canonical
+from resolveflow.domain.results import final_for
 from resolveflow.jobs.queue import event, fence
+from resolveflow.observability.telemetry import estimate_cost, extract_usage
 from resolveflow.observability.tracing import span
 from resolveflow.settings import get_settings
 from resolveflow.storage.checkpoints import FencedSaver
-from resolveflow.storage.models import Approval, Effect, Proposal, Run, now, record
+from resolveflow.storage.models import Approval, Proposal, Run, now
 from resolveflow.tools.contracts import TOOLS, FinalResponse
 from resolveflow.tools.executor import ToolExecutor
 
@@ -31,30 +33,23 @@ class AgentState(TypedDict, total=False):
     repairs: int
     transient_repairs: int
     active_seconds: float
+    model_seconds: float
+    llm_seconds: float
+    pacing_seconds: float
+    tool_db_seconds: float
+    prompt_tokens: int
+    completion_tokens: int
     total_tokens: int
     token_usage_known: bool
+    estimated_usd: float | None
+    cost_known: bool
+    fallback_used: bool
+    context_compressions: int
+    context_chars_saved: int
     fingerprints: dict[str, int]
     final: dict
     route: str
     effect: dict
-
-
-def final_for(session, run, outcome, explanation, evidence=None):
-    effects = list(session.scalars(select(Effect).where(Effect.run_id == run.id)))
-    return FinalResponse(
-        outcome=outcome,
-        explanation=explanation,
-        evidence_ids=evidence
-        or [o["observation_id"] for o in run.state.get("observations", [])][-12:],
-        missing_information=(run.clarification or {}).get("fields", []),
-        proposal_id=run.proposal_id,
-        action_ids=[e.id for e in effects],
-    ).model_dump() | {
-        "mode": run.mode,
-        "run_id": run.id,
-        "committed_effects": [record(e) for e in effects],
-        "simulated": True,
-    }
 
 
 class Workflow:
@@ -186,15 +181,57 @@ class Workflow:
             if (metadata := decision.get("metadata")) and metadata.get("model"):
                 state["provider_model"] = metadata.get("model", get_settings().provider_model)
                 usage = metadata.get("usage")
+                prompt_tok, completion_tok, total_tok = extract_usage(usage)
                 state["token_usage_known"] = (
-                    state.get("token_usage_known", True) and usage is not None
+                    state.get("token_usage_known", True) and total_tok is not None
                 )
-                state["total_tokens"] = state.get("total_tokens", 0) + (usage or {}).get(
-                    "total_tokens", 0
-                )
+                state["total_tokens"] = state.get("total_tokens", 0) + (total_tok or 0)
+                if prompt_tok is not None and completion_tok is not None:
+                    state["prompt_tokens"] = state.get("prompt_tokens", 0) + prompt_tok
+                    state["completion_tokens"] = state.get("completion_tokens", 0) + completion_tok
+                if isinstance(metadata.get("seconds"), int | float):
+                    state["model_seconds"] = round(
+                        state.get("model_seconds", 0.0) + float(metadata["seconds"]), 4
+                    )
+                if isinstance(metadata.get("llm_seconds"), int | float):
+                    state["llm_seconds"] = round(
+                        state.get("llm_seconds", 0.0) + float(metadata["llm_seconds"]), 4
+                    )
+                elif isinstance(metadata.get("seconds"), int | float):
+                    state["llm_seconds"] = round(
+                        state.get("llm_seconds", 0.0) + float(metadata["seconds"]), 4
+                    )
+                if isinstance(metadata.get("pacing_seconds"), int | float):
+                    state["pacing_seconds"] = round(
+                        state.get("pacing_seconds", 0.0) + float(metadata["pacing_seconds"]), 4
+                    )
+                if metadata.get("free_model_fallback"):
+                    state["fallback_used"] = True
+                call_cost = estimate_cost(state["provider_model"], prompt_tok, completion_tok)
+                if call_cost is not None and state.get("cost_known", True):
+                    state["cost_known"] = True
+                    state["estimated_usd"] = round(
+                        (state.get("estimated_usd") or 0.0) + call_cost, 7
+                    )
+                else:
+                    state["cost_known"] = False
+                    state["estimated_usd"] = None
+                compression = metadata.get("context_compression")
+                if isinstance(compression, dict) and compression.get("applied"):
+                    state["context_compressions"] = state.get("context_compressions", 0) + 1
+                    state["context_chars_saved"] = state.get("context_chars_saved", 0) + int(
+                        compression.get("saved_chars", 0)
+                    )
                 with self.factory.begin() as s:
                     fence(s, self.run_id, self.owner)
-                    event(s, self.run_id, "provider_call", metadata)
+                    event(
+                        s,
+                        self.run_id,
+                        "provider_call",
+                        {**metadata, "estimated_usd": call_cost},
+                    )
+                    if isinstance(compression, dict) and compression.get("applied"):
+                        event(s, self.run_id, "context_compressed", compression)
             if "final" in decision:
                 final = FinalResponse.model_validate(decision["final"])
                 known = {o["observation_id"] for o in state.get("observations", [])}
@@ -270,8 +307,13 @@ class Workflow:
                 state["tool_calls"] = state.get("tool_calls", 0) + 1
                 self.save(state)  # Store stable call identity before a side effect.
                 with span("agent.tool", attributes={"tool.name": decision["name"]}):
+                    tool_started = time.perf_counter()
                     result = self.tools.call(
                         decision["name"], decision["arguments"], decision["call_id"]
+                    )
+                    state["tool_db_seconds"] = round(
+                        state.get("tool_db_seconds", 0.0) + (time.perf_counter() - tool_started),
+                        4,
                     )
                 state["observations"] = [*state.get("observations", []), result]
                 state["history"] = [*state.get("history", []), {**decision, "result": result}]
@@ -352,6 +394,7 @@ class Workflow:
         with self.factory.begin() as s:
             run, _ = fence(s, self.run_id, self.owner)
             if run.clarification:
+                run.updated_at = now()
                 run.status = "awaiting_information"
                 run.final = final_for(s, run, "needs_information", run.clarification["question"])
         # Human input may commit before this node's interrupt checkpoint. On a
@@ -365,6 +408,7 @@ class Workflow:
             run, _ = fence(s, self.run_id, self.owner)
             approval = s.scalar(select(Approval).where(Approval.proposal_id == run.proposal_id))
             if not approval:
+                run.updated_at = now()
                 run.status = "awaiting_approval"
                 run.final = final_for(
                     s,
@@ -403,6 +447,7 @@ class Workflow:
             # Named fault only for developer recovery scripts; never accepted via HTTP.
             if os.getenv("RESOLVEFLOW_TEST_CRASH") == "after_business_commit":
                 os._exit(77)
+            elapsed = time.perf_counter() - started
             return dict(
                 state,
                 effect=effect,
@@ -410,7 +455,8 @@ class Workflow:
                     "outcome": "resolved",
                     "explanation": "Supervisor-approved simulated action committed. The sandbox ledger is the source of truth.",
                 },
-                active_seconds=state.get("active_seconds", 0) + time.perf_counter() - started,
+                active_seconds=state.get("active_seconds", 0) + elapsed,
+                tool_db_seconds=round(state.get("tool_db_seconds", 0.0) + elapsed, 4),
             )
         except DomainError as exc:
             if exc.code in ("lost_lease", "cancelled"):

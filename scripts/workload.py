@@ -83,7 +83,8 @@ def profile(db):
         c.execute(text("ANALYZE jobs"))
         result = c.execute(
             text("""EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON)
-        SELECT * FROM jobs WHERE (status='queued' OR (status='running' AND lease_until<now()))
+        SELECT * FROM runs JOIN jobs ON jobs.run_id=runs.id
+        WHERE (jobs.status='queued' OR (jobs.status='running' AND lease_until<now()))
         AND available_at<=now() ORDER BY available_at LIMIT 1 FOR UPDATE SKIP LOCKED""")
         ).scalar_one()[0]
         return result

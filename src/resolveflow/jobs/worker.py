@@ -5,6 +5,7 @@ import threading
 import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from typing import Any
+from uuid import uuid4
 
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.postgres import PostgresSaver
@@ -13,10 +14,12 @@ from opentelemetry.trace import SpanKind
 from sqlalchemy import select
 
 from resolveflow.agent.providers import Provider
-from resolveflow.agent.workflow import Workflow, final_for
+from resolveflow.agent.workflow import Workflow
 from resolveflow.domain.common import DomainError, clock
+from resolveflow.domain.results import final_for
 from resolveflow.jobs.notifications import deliver_one
-from resolveflow.jobs.queue import TERMINAL, claim, event, fence, heartbeat
+from resolveflow.jobs.queue import TERMINAL, claim, close_job, event, fence, heartbeat
+from resolveflow.observability.operations import PULSE_SECONDS, pulse
 from resolveflow.observability.tracing import propagation, span
 from resolveflow.settings import get_settings
 from resolveflow.storage.db import sessions
@@ -26,18 +29,7 @@ stop = threading.Event()
 
 
 def process(factory, saver, run_id, owner, provider=None):
-    if owner is None:
-        with factory.begin() as s:
-            run = s.scalar(select(Run).where(Run.id == run_id).with_for_update())
-            if run.status not in TERMINAL:
-                run.status = "failed"
-                run.final = final_for(
-                    s,
-                    run,
-                    "execution_failed",
-                    "Worker attempt budget exhausted; committed effects remain in the ledger.",
-                )
-        return
+    started = time.monotonic()
     finished = threading.Event()
 
     def renew():
@@ -51,7 +43,7 @@ def process(factory, saver, run_id, owner, provider=None):
         with factory.begin() as s:
             run, job = fence(s, run_id, owner)
             if run.status in TERMINAL:
-                job.status = "completed"
+                close_job(run, job)
                 return
             event(
                 s,
@@ -78,19 +70,19 @@ def process(factory, saver, run_id, owner, provider=None):
         ) as delivery:
             if run.mode == "provider" and provider is None:
                 with Provider.connection() as client:
-                    investigate(factory, saver, run_id, owner, Provider(client), delivery)
+                    investigate(factory, saver, run_id, owner, Provider(client), delivery, started)
             else:
-                investigate(factory, saver, run_id, owner, provider, delivery)
+                investigate(factory, saver, run_id, owner, provider, delivery, started)
     except DomainError as exc:
         if exc.code not in ("lost_lease", "cancelled"):
-            fail(factory, run_id, owner, exc.code)
+            fail(factory, run_id, owner, exc.code, started)
     except Exception as exc:
         # Do not log private exception payloads, SQL parameters or customer text.
         print(
             json.dumps({"run_id": run_id, "event": "worker_error", "type": type(exc).__name__}),
             flush=True,
         )
-        fail(factory, run_id, owner, type(exc).__name__)
+        fail(factory, run_id, owner, type(exc).__name__, started)
         if __import__("os").getenv("RESOLVEFLOW_DEBUG") == "1":
             raise
     finally:
@@ -98,7 +90,7 @@ def process(factory, saver, run_id, owner, provider=None):
         thread.join(timeout=1)
 
 
-def investigate(factory, saver, run_id, owner, provider, delivery):
+def investigate(factory, saver, run_id, owner, provider, delivery, started):
     flow = Workflow(factory, saver, run_id, owner, provider)
     config: RunnableConfig = {"configurable": {"thread_id": run_id}, "recursion_limit": 100}
     snapshot = flow.graph.get_state(config)
@@ -122,14 +114,32 @@ def investigate(factory, saver, run_id, owner, provider, delivery):
         if run.status == "failed":
             job.status, job.error = "failed", run.final.get("outcome", "execution_failed")
         job.stage, job.owner, job.lease_until = run.status, None, None
+        finished_event(s, job, started)
         delivery.set_attribute("job.status", job.status)
         delivery.set_attribute("run.status", run.status)
 
 
-def fail(factory, run_id, owner, code):
+def finished_event(s, job, started):
+    event(
+        s,
+        job.run_id,
+        "job_finished",
+        {
+            "status": job.status,
+            "processing_seconds": time.monotonic() - started if started is not None else None,
+        },
+    )
+
+
+def fail(factory, run_id, owner, code, started=None):
     try:
         with factory.begin() as s:
             run, job = fence(s, run_id, owner)
+            if run.status in TERMINAL:
+                close_job(run, job)
+                return
+            run.updated_at = now()
+            job.stage, job.owner, job.lease_until = "failed", None, None
             run.status, job.status, job.error = "failed", "failed", code
             run.final = final_for(
                 s,
@@ -137,6 +147,7 @@ def fail(factory, run_id, owner, code):
                 "execution_failed",
                 f"Technical execution failed ({code}); consult protected trace. Committed effects remain visible.",
             )
+            finished_event(s, job, started)
             event(s, run_id, "worker_failed", {"code": code})
     except DomainError:
         pass
@@ -196,6 +207,8 @@ def main():
         if found := claim(factory):
             deliver(factory, found)
         return
+    worker_id = str(uuid4())
+    next_pulse = 0.0
     last_sweep = 0.0
     next_receipt = 0.0
     receipt_future: Future | None = None
@@ -216,6 +229,9 @@ def main():
                         flush=True,
                     )
             pending -= completed
+            if time.monotonic() >= next_pulse:
+                pulse(factory, worker_id, len(pending))
+                next_pulse = time.monotonic() + PULSE_SECONDS
             if time.monotonic() - last_sweep >= 30:
                 expire_pending(factory)
                 last_sweep = time.monotonic()
@@ -240,7 +256,7 @@ def main():
             if found:
                 pending.add(pool.submit(deliver, factory, found))
             else:
-                stop.wait(get_settings().worker_idle_seconds)
+                stop.wait(min(get_settings().worker_idle_seconds, PULSE_SECONDS))
 
 
 if __name__ == "__main__":

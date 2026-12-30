@@ -8,6 +8,7 @@ from uuid import uuid4
 
 import httpx
 
+from resolveflow.agent.compression import HARD_CONTEXT_CHARS, build_compressed_messages
 from resolveflow.domain.common import DomainError, canonical
 from resolveflow.settings import get_settings
 from resolveflow.tools.contracts import definitions
@@ -95,6 +96,22 @@ def messages_for_model(run, state, model):
     return messages
 
 
+def prepare_messages(run, state, model, threshold_chars=None, keep_recent=None):
+    cfg = get_settings()
+    raw = messages_for_model(run, state, model)
+    return build_compressed_messages(
+        SYSTEM,
+        run,
+        state,
+        model,
+        raw,
+        threshold_chars=cfg.context_compression_chars
+        if threshold_chars is None
+        else threshold_chars,
+        keep_recent=cfg.context_keep_recent_turns if keep_recent is None else keep_recent,
+    )
+
+
 class Provider:
     def __init__(self, client=None):
         self.settings = get_settings()
@@ -129,9 +146,18 @@ class Provider:
                 503,
             )
 
+        compression_info: dict[str, Any] | None = None
+
         def select_model(model):
-            messages = messages_for_model(run, state, model)
-            if len(json.dumps(messages)) > 65000:
+            nonlocal compression_info
+            messages, compression_info = prepare_messages(
+                run,
+                state,
+                model,
+                threshold_chars=cfg.context_compression_chars,
+                keep_recent=cfg.context_keep_recent_turns,
+            )
+            if len(json.dumps(messages)) > HARD_CONTEXT_CHARS:
                 raise DomainError("budget_exhausted", "Bounded model context exceeded")
             body["model"] = model
             body["messages"] = messages
@@ -152,6 +178,8 @@ class Provider:
         attempted = set()
         attempts = 0
         started = time.perf_counter()
+        llm_seconds = 0.0
+        pacing_seconds = 0.0
         remaining_active = cfg.max_active_seconds - state.get("active_seconds", 0)
         deadline = started + remaining_active
         max_attempts = cfg.provider_max_retries + len(models)
@@ -164,7 +192,10 @@ class Provider:
                         raise DomainError(
                             "budget_exhausted", "Provider scheduling budget exhausted"
                         )
-                    time.sleep(delay)
+                    if delay > 0:
+                        pace_start = time.perf_counter()
+                        time.sleep(delay)
+                        pacing_seconds += time.perf_counter() - pace_start
                     _next_request_at = time.perf_counter() + cfg.provider_min_interval_seconds
             if time.perf_counter() >= deadline:
                 raise DomainError("budget_exhausted", "Provider active-time budget exhausted")
@@ -187,6 +218,7 @@ class Provider:
                         json=body,
                     ) as response:
                         if response.status_code in (404, 408, 429, 500, 502, 503, 504):
+                            llm_seconds += time.perf_counter() - request_started
                             try:
                                 retry_delay = max(
                                     retry_delay,
@@ -227,6 +259,7 @@ class Provider:
                                 503,
                             )
                         if response.status_code >= 400:
+                            llm_seconds += time.perf_counter() - request_started
                             raise DomainError(
                                 "provider_unavailable", f"Provider HTTP {response.status_code}", 503
                             )
@@ -241,6 +274,7 @@ class Provider:
                                 raise DomainError(
                                     "invalid_model_output", "Provider output exceeds size limit"
                                 )
+                llm_seconds += time.perf_counter() - request_started
                 payload = json.loads(raw)
                 if not isinstance(payload, dict):
                     raise ValueError("Expected a provider object")
@@ -254,14 +288,22 @@ class Provider:
                     or usage["total_tokens"] < 0
                 ):
                     raise ValueError("Invalid token usage")
+                total_seconds = time.perf_counter() - started
                 metadata = {
                     "model": payload.get("model", body["model"]),
                     "usage": usage,
                     "requests": attempts,
-                    "seconds": time.perf_counter() - started,
+                    "seconds": round(total_seconds, 4),
+                    "llm_seconds": round(llm_seconds, 4),
+                    "pacing_seconds": round(pacing_seconds, 4),
                     "prompt_version": PROMPT_VERSION,
                     "preferred_model": cfg.provider_model,
                     "free_model_fallback": body["model"] != cfg.provider_model,
+                    **(
+                        {"context_compression": compression_info}
+                        if compression_info is not None
+                        else {}
+                    ),
                 }
                 calls = msg.get("tool_calls") or []
                 if calls:
@@ -320,19 +362,24 @@ class Provider:
                 continue
             attempted.clear()
             select_model(available[0])
-            time.sleep(max(0, min(retry_delay, deadline - time.perf_counter())))
+            backoff = max(0, min(retry_delay, deadline - time.perf_counter()))
+            if backoff > 0:
+                backoff_start = time.perf_counter()
+                time.sleep(backoff)
+                pacing_seconds += time.perf_counter() - backoff_start
         raise DomainError("provider_unavailable", "Provider unavailable", 503)
 
 
 _NEGATION = re.compile(
-    r"\b(?:do\s+not|don't|dont|not|never|no)\s+"
-    r"(?:(?:want|need|issue|a|an|any|to|my|please)\s+|asking\s+for\s+)*"
-    r"(?P<verb>cancel(?:lation)?|refund|money back|exchange|replac(?:e(?:ment)?|ing))\b"
+    r"\b(?:do\s+not|don't|dont|not|never(?:\s+mind)?|no|skip|rather\s+than)\s+"
+    r"(?:(?:want|need|issue|process|touch|a|an|any|to|my|please|or)\s+|(?:asking|looking)\s+for\s+)*"
+    r"(?P<verb>cancel(?:lation)?|refund|money back|exchange|replac(?:e(?:ments?)?|ing))"
+    r"(?:\s+or\s+(?P<verb2>cancel(?:lation)?|refund|money back|exchange|replac(?:e(?:ments?)?|ing)))?\b"
 )
 _ACTIONS = {
     "cancellation": r"\bcancel(?:lation)?\b",
     "refund": r"\brefund\b|\bmoney back\b",
-    "replacement": r"\breplac(?:e|ement|ing)\b|\bexchange\b",
+    "replacement": r"\breplac(?:e|ements?|ing)\b|\bexchange\b",
 }
 
 
@@ -341,7 +388,12 @@ def explicitly_declined(run, action):
     if not pattern:
         return False
     text = run.request.lower().replace("’", "'")
-    return any(re.fullmatch(pattern, m["verb"]) for m in _NEGATION.finditer(text))
+    return any(
+        re.fullmatch(pattern, v)
+        for m in _NEGATION.finditer(text)
+        for v in (m["verb"], m["verb2"])
+        if v
+    )
 
 
 def action_choices(run):
@@ -360,7 +412,7 @@ def requested_action(run):
 def asks_for_status(message):
     return bool(
         re.search(
-            r"\b(?:status|tracking|update|where|has it been delivered|was it delivered)\b",
+            r"\b(?:status|tracking|update|where|(?:has|was)\s+(?:it|order\s+ord-[a-z0-9]+)\s+been\s+delivered|was it delivered)\b",
             message,
             re.I,
         )
@@ -391,7 +443,10 @@ def candidate(run, order):
         else "delay"
         if re.search(r"\b(?:late|delayed?|overdue|shipping fee)\b", text)
         else "damage"
-        if re.search(r"\b(?:damag\w*|broken|crack\w*|fault\w*)\b", text)
+        if re.search(
+            r"\b(?:damag\w*|broke\w*|crack\w*|fault\w*|bent|shatter\w*|dent\w*|torn|snapp\w*|fractur\w*|crush\w*|split)\b",
+            text,
+        )
         else "ambiguous"
     )
     return {

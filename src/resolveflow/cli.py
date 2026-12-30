@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from resolveflow.api.auth import ROLES
 from resolveflow.api.security import password_hash, verify_password
+from resolveflow.jobs.queue import repair_exhausted
 from resolveflow.settings import get_settings
 from resolveflow.storage.db import sessions
 from resolveflow.storage.models import Account, AuthSession
@@ -46,6 +47,8 @@ def main():
         with PostgresSaver.from_conn_string(get_settings().checkpoint_url) as saver:
             saver.setup()
     with sessions().begin() as s:
+        if args.command == "init":
+            repair_exhausted(s)
         seed(s)
         cfg = get_settings()
         for role, customers in ROLES.items():

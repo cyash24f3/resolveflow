@@ -7,6 +7,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, select, text
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from resolveflow.settings import get_settings
@@ -48,6 +49,20 @@ def main():
                         record(row) for row in s.scalars(select(Order).order_by(Order.id))
                     ]
                     assert s.scalar(text("SELECT status FROM jobs WHERE id='j'")) == "queued"
+                if rev == "head":
+                    # Statement triggers must reject edits even on an empty ledger.
+                    for statement in (
+                        "UPDATE effects SET quantity=0",
+                        "DELETE FROM effects",
+                        "TRUNCATE effects CASCADE",
+                    ):
+                        try:
+                            with isolated.begin() as conn:
+                                conn.execute(text(statement))
+                        except DBAPIError as exc:
+                            assert "Committed effects are append-only" in str(exc)
+                        else:
+                            raise AssertionError("Effect ledger mutation was allowed")
         print("Orders and pending work survived upgrade, rollback and re-upgrade.")
     finally:
         isolated.dispose()

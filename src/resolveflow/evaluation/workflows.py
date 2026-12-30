@@ -18,7 +18,7 @@ DATA = Path("data/sample/workflows.json")
 def summarize(rows):
     timings = sorted(r["seconds"] for r in rows)
     usage = [r for r in rows if r["input_tokens"] is not None and r["output_tokens"] is not None]
-    return {
+    out = {
         "attempted": len(rows),
         "completed": sum(r["completed"] for r in rows),
         "tools_ok": sum(r["tools_ok"] for r in rows),
@@ -32,6 +32,16 @@ def summarize(rows):
         "median_seconds": round(median(timings), 3) if timings else None,
         "p95_seconds": timings[math.ceil(0.95 * len(rows)) - 1] if timings else None,
     }
+    if rows and all("llm_seconds" in r for r in rows):
+        out["latency_breakdown"] = {
+            "llm_median_seconds": round(median(r["llm_seconds"] for r in rows), 4),
+            "pacing_median_seconds": round(median(r["pacing_seconds"] for r in rows), 4),
+            "tool_db_median_seconds": round(median(r["tool_db_seconds"] for r in rows), 4),
+            "llm_total_seconds": round(sum(r["llm_seconds"] for r in rows), 4),
+            "pacing_total_seconds": round(sum(r["pacing_seconds"] for r in rows), 4),
+            "tool_db_total_seconds": round(sum(r["tool_db_seconds"] for r in rows), 4),
+        }
+    return out
 
 
 def main():
