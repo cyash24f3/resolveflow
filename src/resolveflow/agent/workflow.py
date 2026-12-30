@@ -2,15 +2,17 @@ import os
 import re
 import time
 from typing import Any, TypedDict
+from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import ValidationError
 from sqlalchemy import select
 
-from resolveflow.agent.providers import Baseline, Fixture, Provider
+from resolveflow.agent.providers import Baseline, Fixture, Provider, required_clarification
 from resolveflow.domain.common import DomainError, Scope
 from resolveflow.jobs.queue import event, fence
+from resolveflow.observability.tracing import span
 from resolveflow.settings import get_settings
 from resolveflow.storage.checkpoints import FencedSaver
 from resolveflow.storage.models import Approval, Effect, Proposal, Run, now, record
@@ -125,14 +127,45 @@ class Workflow:
                 raise DomainError(
                     "budget_exhausted", "Investigation budget exhausted; escalate for review"
                 )
-            if run.mode == "provider":
+            clarification = required_clarification(run)
+            observed = {obs["tool"]: obs for obs in state.get("observations", [])}
+            # A successful order read is followed by a trusted tracking lookup.
+            # This cannot authorize an action or count against model-call billing.
+            tracking = (
+                run.mode == "provider"
+                and "get_order" in observed
+                and "get_tracking" not in observed
+            )
+            if not (clarification or tracking) and run.mode == "provider":
                 state["model_calls"] = state.get("model_calls", 0) + 1
                 self.save(state)  # Reserve budget before an unknown provider outcome.
-            decision = self.adapter.next(run, state)
+            with span("agent.decide", attributes={"run.mode": run.mode}) as step:
+                if clarification:
+                    field, question = clarification
+                    # Route through the ordinary durable interrupt and validation path.
+                    decision: dict[str, Any] = {
+                        "call_id": str(uuid4()),
+                        "name": "request_clarification",
+                        "arguments": {"fields": [field], "question": question},
+                        "metadata": {"source": "intake"},
+                    }
+                    step.set_attribute("route", "clarification")
+                elif tracking:
+                    decision = {
+                        "call_id": str(uuid4()),
+                        "name": "get_tracking",
+                        "arguments": {"order_id": observed["get_order"]["data"]["id"]},
+                        "metadata": {"source": "required_evidence"},
+                    }
+                    step.set_attribute("route", "required_evidence")
+                else:
+                    decision = self.adapter.next(run, state)
+                if (decision.get("metadata") or {}).get("model"):
+                    step.set_attribute("gen_ai.request.model", decision["metadata"]["model"])
             if decision.get("name") == "finish_investigation":
                 decision = {"final": decision["arguments"], "metadata": decision.get("metadata")}
             state["decision"] = decision
-            if metadata := decision.get("metadata"):
+            if (metadata := decision.get("metadata")) and metadata.get("model"):
                 state["provider_model"] = metadata.get("model", get_settings().provider_model)
                 usage = metadata.get("usage")
                 state["token_usage_known"] = (
@@ -220,9 +253,10 @@ class Workflow:
                     raise DomainError("budget_exhausted", "Repeated identical tool calls stopped")
                 state["tool_calls"] = state.get("tool_calls", 0) + 1
                 self.save(state)  # Store stable call identity before a side effect.
-                result = self.tools.call(
-                    decision["name"], decision["arguments"], decision["call_id"]
-                )
+                with span("agent.tool", attributes={"tool.name": decision["name"]}):
+                    result = self.tools.call(
+                        decision["name"], decision["arguments"], decision["call_id"]
+                    )
                 state["observations"] = [*state.get("observations", []), result]
                 state["history"] = [*state.get("history", []), {**decision, "result": result}]
                 state["route"] = {

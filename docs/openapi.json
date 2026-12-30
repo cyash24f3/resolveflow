@@ -1095,6 +1095,11 @@
       },
       "Reinvestigate": {
         "properties": {
+          "use_rules": {
+            "type": "boolean",
+            "title": "Use Rules",
+            "default": false
+          },
           "idempotency_key": {
             "type": "string",
             "maxLength": 100,

@@ -35,6 +35,11 @@ def messages_for_model(run, state, model):
                     "facts": run.facts,
                     "observed_clock": run.clock,
                     "simulation": True,
+                    "server_evidence": [
+                        item["result"]
+                        for item in state.get("history", [])
+                        if item.get("metadata", {}).get("source") == "required_evidence"
+                    ],
                     "previous_observations": [
                         item["result"]
                         for item in state.get("history", [])
@@ -46,6 +51,8 @@ def messages_for_model(run, state, model):
         },
     ]
     for item in state.get("history", []):
+        if item.get("metadata", {}).get("source") in ("intake", "required_evidence"):
+            continue
         if item.get("metadata", {}).get("model") not in (None, model):
             continue
         if "error" in item:
@@ -149,7 +156,10 @@ class Provider:
             request_timeout = min(cfg.provider_timeout_seconds, deadline - request_started)
             retry_delay = min(2**retry, 4)
             try:
-                with httpx.Client(timeout=max(0.01, request_timeout)) as client:
+                with httpx.Client(
+                    http2=cfg.provider_base_url.startswith("https:"),
+                    timeout=max(0.01, request_timeout),
+                ) as client:
                     with client.stream(
                         "POST",
                         cfg.provider_base_url.rstrip("/") + "/chat/completions",
@@ -296,9 +306,9 @@ class Provider:
         raise DomainError("provider_unavailable", "Provider unavailable", 503)
 
 
-def requested_action(run):
+def action_choices(run):
     if run.facts.get("action"):
-        return run.facts["action"]
+        return [run.facts["action"]]
     text = run.request.lower().replace("’", "'")
     # Conservative rules are a transparent baseline, never an implicit business
     # decision for an unsupported request. Negated actions are removed first.
@@ -313,7 +323,22 @@ def requested_action(run):
         "replacement": r"\breplac(?:e|ement|ing)\b|\bexchange\b",
     }
     matches = [action for action, pattern in patterns.items() if re.search(pattern, text)]
+    return matches
+
+
+def requested_action(run):
+    matches = action_choices(run)
     return matches[0] if len(matches) == 1 else None
+
+
+def required_clarification(run):
+    """Require a specific order and never let a model choose between remedies."""
+    mentioned = set(re.findall(r"\bORD-[A-Z0-9]+\b", run.request.upper()))
+    if not run.facts.get("order_id") and len(mentioned) != 1:
+        return "order_id", "Which assigned customer's order should I investigate?"
+    if len(action_choices(run)) > 1:
+        return "action", "Which single resolution would you like for this order?"
+    return None
 
 
 def candidate(run, order):

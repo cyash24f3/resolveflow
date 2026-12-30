@@ -4,6 +4,7 @@ from uuid import uuid4
 from sqlalchemy import or_, select
 
 from resolveflow.domain.common import DomainError
+from resolveflow.observability.tracing import parent
 from resolveflow.settings import get_settings
 from resolveflow.storage.models import Event, Job, Run, now
 
@@ -13,10 +14,11 @@ TERMINAL = {"completed", "rejected", "escalated", "cancelled", "failed"}
 def enqueue(session, run):
     job = session.scalar(select(Job).where(Job.run_id == run.id).with_for_update())
     if not job:
-        session.add(Job(run_id=run.id))
+        session.add(Job(run_id=run.id, traceparent=parent()))
     else:
         if job.status == "waiting" or run.status in ("awaiting_information", "awaiting_approval"):
             job.attempts = 0  # Authorized new input starts a new bounded delivery cycle.
+        job.traceparent = parent()
         job.status, job.owner, job.lease_until = "queued", None, None
         job.available_at, job.error = now(), None
     run.status = "queued"

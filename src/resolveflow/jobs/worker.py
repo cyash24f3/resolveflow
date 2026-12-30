@@ -9,11 +9,14 @@ from typing import Any
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.types import Command
+from opentelemetry.trace import SpanKind
 from sqlalchemy import select
 
 from resolveflow.agent.workflow import Workflow, final_for
 from resolveflow.domain.common import DomainError, clock
+from resolveflow.jobs.notifications import deliver_one
 from resolveflow.jobs.queue import TERMINAL, claim, event, fence, heartbeat
+from resolveflow.observability.tracing import propagation, span
 from resolveflow.settings import get_settings
 from resolveflow.storage.db import sessions
 from resolveflow.storage.models import Job, Proposal, Run, now
@@ -61,29 +64,18 @@ def process(factory, saver, run_id, owner, provider=None):
                     "mode": run.mode,
                 },
             )
-        flow = Workflow(factory, saver, run_id, owner, provider)
-        config: RunnableConfig = {"configurable": {"thread_id": run_id}, "recursion_limit": 100}
-        snapshot = flow.graph.get_state(config)
-        # An interrupt is resumed only after authorized input/decision was persisted by API.
-        has_interrupt = any(t.interrupts for t in snapshot.tasks)
-        value: Any = (
-            Command(resume="application_authorized_resume")
-            if has_interrupt
-            else None
-            if snapshot.next
-            else {"run_id": run_id}
-        )
-        flow.graph.invoke(value, config, durability="sync")
-        with factory.begin() as s:
-            run, job = fence(s, run_id, owner)
-            job.status = (
-                "waiting"
-                if run.status in ("awaiting_information", "awaiting_approval")
-                else "completed"
+            context = propagation.extract(
+                {"traceparent": job.traceparent} if job.traceparent else {}
             )
-            if run.status == "failed":
-                job.status, job.error = "failed", run.final.get("outcome", "execution_failed")
-            job.stage, job.owner, job.lease_until = run.status, None, None
+            attrs = {
+                "queue.wait_ms": max(0, (now() - job.available_at).total_seconds() * 1000),
+                "job.attempt": job.attempts,
+                "run.mode": run.mode,
+            }
+        with span(
+            "job.process", context=context, kind=SpanKind.CONSUMER, attributes=attrs
+        ) as delivery:
+            investigate(factory, saver, run_id, owner, provider, delivery)
     except DomainError as exc:
         if exc.code not in ("lost_lease", "cancelled"):
             fail(factory, run_id, owner, exc.code)
@@ -99,6 +91,34 @@ def process(factory, saver, run_id, owner, provider=None):
     finally:
         finished.set()
         thread.join(timeout=1)
+
+
+def investigate(factory, saver, run_id, owner, provider, delivery):
+    flow = Workflow(factory, saver, run_id, owner, provider)
+    config: RunnableConfig = {"configurable": {"thread_id": run_id}, "recursion_limit": 100}
+    snapshot = flow.graph.get_state(config)
+    # An interrupt is resumed only after authorized input/decision was persisted by API.
+    has_interrupt = any(t.interrupts for t in snapshot.tasks)
+    value: Any = (
+        Command(resume="application_authorized_resume")
+        if has_interrupt
+        else None
+        if snapshot.next
+        else {"run_id": run_id}
+    )
+    flow.graph.invoke(value, config, durability="sync")
+    with factory.begin() as s:
+        run, job = fence(s, run_id, owner)
+        job.status = (
+            "waiting"
+            if run.status in ("awaiting_information", "awaiting_approval")
+            else "completed"
+        )
+        if run.status == "failed":
+            job.status, job.error = "failed", run.final.get("outcome", "execution_failed")
+        job.stage, job.owner, job.lease_until = run.status, None, None
+        delivery.set_attribute("job.status", job.status)
+        delivery.set_attribute("run.status", run.status)
 
 
 def fail(factory, run_id, owner, code):
@@ -119,7 +139,15 @@ def fail(factory, run_id, owner, code):
 
 def expire_pending(factory):
     with factory() as s:
-        ids = list(s.scalars(select(Run.id).where(Run.status == "awaiting_approval").limit(100)))
+        ids = list(
+            s.scalars(
+                select(Run.id)
+                .join(Proposal, Run.proposal_id == Proposal.id)
+                .where(Run.status == "awaiting_approval", Proposal.status == "pending")
+                .order_by(Proposal.expires_at)
+                .limit(100)
+            )
+        )
     for id_ in ids:
         with factory.begin() as s:
             run = s.scalar(select(Run).where(Run.id == id_).with_for_update(skip_locked=True))
@@ -164,16 +192,45 @@ def main():
             deliver(factory, found)
         return
     last_sweep = 0.0
-    with ThreadPoolExecutor(max_workers=get_settings().worker_concurrency) as pool:
+    next_receipt = 0.0
+    receipt_future: Future | None = None
+    with (
+        ThreadPoolExecutor(max_workers=get_settings().worker_concurrency) as pool,
+        ThreadPoolExecutor(max_workers=1) as sender,
+    ):
         pending: set[Future] = set()
         while not stop.is_set():
             completed = {future for future in pending if future.done()}
             for future in completed:
-                future.result()
+                try:
+                    future.result()
+                except Exception as exc:
+                    # A failed connection leaves an expiring lease. A fresh worker may reclaim it.
+                    print(
+                        json.dumps({"event": "delivery_error", "type": type(exc).__name__}),
+                        flush=True,
+                    )
             pending -= completed
             if time.monotonic() - last_sweep >= 30:
                 expire_pending(factory)
                 last_sweep = time.monotonic()
+            if (
+                get_settings().receipt_url
+                and time.monotonic() >= next_receipt
+                and (receipt_future is None or receipt_future.done())
+            ):
+                if receipt_future and receipt_future.exception():
+                    print(
+                        json.dumps(
+                            {
+                                "event": "receipt_error",
+                                "type": type(receipt_future.exception()).__name__,
+                            }
+                        ),
+                        flush=True,
+                    )
+                receipt_future = sender.submit(deliver_one, factory)
+                next_receipt = time.monotonic() + 1
             found = claim(factory) if len(pending) < get_settings().worker_concurrency else None
             if found:
                 pending.add(pool.submit(deliver, factory, found))

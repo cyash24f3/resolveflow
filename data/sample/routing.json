@@ -1,0 +1,14 @@
+[
+ ["I ordered ORD-T21 twice. Stop this one leaving the warehouse.","cancellation"],
+ ["Can I get the shipping charge back for ORD-T22? The parcel is nine days late.","refund"],
+ ["ORD-T23 is missing a handle. Please swap it.","replacement"],
+ ["Please don't cancel ORD-T24. I only need the tracking update.","status"],
+ ["Maybe cancel ORD-T25 or leave it be? Let me think.","clarify"],
+ ["The lamp I bought is cracked. Could you replace it?","clarify"],
+ ["Don't send another unit for ORD-T27. I want my money back.","refund"],
+ ["Can you look up ORD-T28? Has it been delivered yet?","status"],
+ ["ORD-T29 and ORD-T30 both arrived. One has a crack. Send a new one.","clarify"],
+ ["ORD-T31: I would like to exchange this rather than get my money back.","replacement"],
+ ["I've changed my mind about ORD-T32, please cancel it.","cancellation"],
+ ["I'm not asking for a refund on ORD-T33. Where's the package?","status"]
+]

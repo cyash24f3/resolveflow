@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from opentelemetry.trace import SpanKind
 from pydantic import Field, field_validator
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
@@ -21,6 +22,7 @@ from resolveflow.approvals.service import decide, scoped_run
 from resolveflow.domain.common import DomainError, canonical, instant
 from resolveflow.domain.policy import authorized_order
 from resolveflow.jobs.queue import TERMINAL, enqueue, event
+from resolveflow.observability.tracing import span
 from resolveflow.settings import get_settings
 from resolveflow.storage.db import sessions
 from resolveflow.storage.models import (
@@ -71,7 +73,15 @@ async def request_context(request: Request, call_next):
                     status_code=413,
                 )
         request._body = bytes(body)
-    response = await call_next(request)
+    with span(
+        "http.request", kind=SpanKind.SERVER, attributes={"http.request.method": request.method}
+    ) as current:
+        response = await call_next(request)
+        route = getattr(request.scope.get("route"), "path", "other")
+        current.update_name(request.method + " " + route)
+        current.set_attribute("http.response.status_code", response.status_code)
+        if current.is_recording():
+            response.headers["X-Trace-ID"] = format(current.get_span_context().trace_id, "032x")
     response.headers["X-Request-ID"] = request.state.request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
@@ -348,8 +358,9 @@ class CreateRun(Strict):
     facts: Facts = Field(default_factory=Facts)
 
 
-def public_run(s, run):
-    effects = list(s.scalars(select(Effect).where(Effect.run_id == run.id)))
+def public_run(s, run, effects=None):
+    if effects is None:
+        effects = list(s.scalars(select(Effect).where(Effect.run_id == run.id)))
     result = {
         k: v for k, v in record(run).items() if k not in ("request_hash", "state", "request_key")
     }
@@ -397,6 +408,8 @@ def create_run(body: CreateRun, scope=Depends(identity)):
         )
     try:
         with factory.begin() as s:
+            # Serialize admission, including the deduplication read, through commit.
+            s.execute(text("SELECT pg_advisory_xact_lock(737811, 1)"))
             existing = s.scalar(
                 select(Run).where(
                     Run.workspace == scope.workspace,
@@ -460,7 +473,16 @@ def list_runs(
             .limit(limit)
             .offset(offset)
         )
-        return {"items": [public_run(s, r) for r in runs], "limit": limit, "offset": offset}
+        page = list(runs)
+        grouped: dict[str, list[Effect]] = {r.id: [] for r in page}
+        if page:
+            for effect in s.scalars(select(Effect).where(Effect.run_id.in_(grouped.keys()))):
+                grouped[effect.run_id].append(effect)
+        return {
+            "items": [public_run(s, r, grouped[r.id]) for r in page],
+            "limit": limit,
+            "offset": offset,
+        }
 
 
 @app.get("/api/v1/runs/{run_id}")
@@ -639,6 +661,7 @@ def retry(run_id: str, scope=Depends(identity)):
 
 
 class Reinvestigate(Strict):
+    use_rules: bool = False
     idempotency_key: str = Field(min_length=8, max_length=100)
     facts: Facts = Field(default_factory=Facts)
 
@@ -654,9 +677,16 @@ def reinvestigate(run_id: str, body: Reinvestigate, scope=Depends(identity)):
         3600,
     )
     with sessions().begin() as s:
+        s.execute(text("SELECT pg_advisory_xact_lock(737811, 1)"))
         previous = scoped_run(s, scope, run_id, lock=True)
         request_key = "restart:" + canonical({"run": run_id, "key": body.idempotency_key})
-        hash_ = canonical({"run": run_id, "facts": body.facts.model_dump(exclude_none=True)})
+        hash_ = canonical(
+            {
+                "run": run_id,
+                "facts": body.facts.model_dump(exclude_none=True),
+                **({"use_rules": True} if body.use_rules else {}),
+            }
+        )
         existing = s.scalar(
             select(Run).where(
                 Run.workspace == scope.workspace,
@@ -699,7 +729,7 @@ def reinvestigate(run_id: str, body: Reinvestigate, scope=Depends(identity)):
             request_key=request_key,
             request_hash=hash_,
             request=previous.request,
-            mode=previous.mode,
+            mode="baseline" if body.use_rules else previous.mode,
             facts={**previous.facts, **body.facts.model_dump(exclude_none=True)},
             state={},
         )

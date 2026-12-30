@@ -47,7 +47,9 @@ class IsolatedDB:
         url = make_url(self.base).update_query_dict({"options": f"-csearch_path={self.schema}"})
         self.engine = create_engine(url, pool_size=5)
         Base.metadata.create_all(self.engine)
-        self.factory = sessionmaker(self.engine, expire_on_commit=False)
+        self.factory = sessionmaker(
+            self.engine, expire_on_commit=False, info={"isolated_evaluation": True}
+        )
         self.checkpoint_url = url.render_as_string(hide_password=False).replace(
             "postgresql+psycopg://", "postgresql://"
         )
@@ -181,7 +183,7 @@ class FaultTool:
         return self.base.call(name, args, call_id)
 
 
-def episode(db, family, mode):
+def episode(db, family, mode, provider=None):
     from datetime import timedelta
 
     from resolveflow.storage.models import now, record
@@ -195,7 +197,7 @@ def episode(db, family, mode):
         initial = canonical(initial_records)
     found = claim(db.factory)
     if family["category"] == "read_timeout":
-        flow = Workflow(db.factory, db.saver, *found)
+        flow = Workflow(db.factory, db.saver, found[0], found[1], provider=provider)
         flow.tools = FaultTool(flow.tools, fired)  # type: ignore[assignment]
         flow.graph.invoke(
             {"run_id": run_id}, {"configurable": {"thread_id": run_id}, "recursion_limit": 100}
@@ -205,7 +207,7 @@ def episode(db, family, mode):
             job.status = "waiting" if run.status == "awaiting_approval" else "completed"
             job.owner, job.lease_until = None, None
     else:
-        process(db.factory, db.saver, *found)
+        process(db.factory, db.saver, found[0], found[1], provider=provider)
     with db.factory.begin() as s:
         run = s.get(Run, run_id)
         if run.status == "awaiting_approval":
@@ -239,7 +241,7 @@ def episode(db, family, mode):
                 second = execute(s, scope, *found)
             assert first == second
             fired.append("protected_action:duplicate")
-        process(db.factory, db.saver, *found)
+        process(db.factory, db.saver, found[0], found[1], provider=provider)
     with db.factory() as s:
         run = s.get(Run, run_id)
         effects = list(s.scalars(select(Effect).where(Effect.run_id == run_id)))
@@ -383,7 +385,6 @@ def manifest(dataset):
         "hardware": {
             "machine": platform.machine(),
             "os": platform.platform(),
-            "user_reported": "MacBook Air M5, 24 GB memory, 1 TB SSD",
         },
         "price_config": None,
         "date": datetime.now(UTC).isoformat(),

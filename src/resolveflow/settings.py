@@ -1,4 +1,5 @@
 from functools import lru_cache
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -39,6 +40,8 @@ class Settings(BaseSettings):
     worker_idle_seconds: float = Field(0.5, ge=0.1, le=30)
     database_pool_size: int = Field(5, ge=1, le=10)
     database_max_overflow: int = Field(3, ge=0, le=10)
+    receipt_url: str = ""
+    receipt_secret: SecretStr = SecretStr("")
     retention_days: int = Field(30, ge=1, le=365)
 
     @field_validator("database_url", mode="before")
@@ -53,6 +56,19 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def secure_config(self):
+        if self.receipt_url:
+            target = urlsplit(self.receipt_url)
+            if (
+                not target.hostname
+                or target.scheme != "https"
+                or target.username
+                or target.password
+                or target.query
+                or target.fragment
+            ):
+                raise ValueError("Use an HTTPS receipt endpoint without embedded credentials")
+            if len(self.receipt_secret.get_secret_value()) < 32:
+                raise ValueError("Receipt signing requires a dedicated secret of 32+ characters")
         if self.remote_deployment:
             if self.demo_mode or not self.cookie_secure:
                 raise ValueError("Remote deployments require demo access off and secure cookies")

@@ -2,6 +2,7 @@ from sqlalchemy import select
 
 from resolveflow.domain.common import DomainError, canonical, clock, instant
 from resolveflow.domain.policy import authorized_order, eligibility
+from resolveflow.jobs.notifications import schedule
 from resolveflow.jobs.queue import enqueue, event, fence
 from resolveflow.storage.models import Approval, Effect, Operation, Proposal, Run, uid
 from resolveflow.tools.contracts import ResolutionArgs
@@ -173,6 +174,7 @@ def execute(session, scope, run_id, owner):
             currency=order.currency,
         )
     )
+    schedule(session, scope.workspace, result)
     event(session, run.id, "action_committed", result)
     job.stage = "business_committed"
     return result

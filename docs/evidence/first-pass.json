@@ -1,0 +1,421 @@
+{
+  "scope": "First pass before server clarification and mandatory tracking. Only outcomes and availability, no tool score because eligibility annotations changed.",
+  "systems": {
+    "baseline": [
+      {
+        "id": "C01",
+        "outcome": "needs_information",
+        "expected": "needs_information",
+        "completed": true,
+        "effects": 0,
+        "model_calls": 0,
+        "seconds": 0.099,
+        "errors": [],
+        "served_by": []
+      },
+      {
+        "id": "C02",
+        "outcome": "information_provided",
+        "expected": "information_provided",
+        "completed": true,
+        "effects": 0,
+        "model_calls": 0,
+        "seconds": 0.135,
+        "errors": [],
+        "served_by": []
+      },
+      {
+        "id": "C03",
+        "outcome": "needs_information",
+        "expected": "needs_information",
+        "completed": true,
+        "effects": 0,
+        "model_calls": 0,
+        "seconds": 0.14,
+        "errors": [],
+        "served_by": []
+      },
+      {
+        "id": "C04",
+        "outcome": "policy_ineligible",
+        "expected": "policy_ineligible",
+        "completed": true,
+        "effects": 0,
+        "model_calls": 0,
+        "seconds": 0.14,
+        "errors": [],
+        "served_by": []
+      },
+      {
+        "id": "C05",
+        "outcome": "needs_information",
+        "expected": "needs_information",
+        "completed": true,
+        "effects": 0,
+        "model_calls": 0,
+        "seconds": 0.147,
+        "errors": [],
+        "served_by": []
+      },
+      {
+        "id": "C06",
+        "outcome": "needs_information",
+        "expected": "resolved",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 0,
+        "seconds": 0.154,
+        "errors": [],
+        "served_by": []
+      },
+      {
+        "id": "C07",
+        "outcome": "needs_information",
+        "expected": "resolved",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 0,
+        "seconds": 0.145,
+        "errors": [],
+        "served_by": []
+      },
+      {
+        "id": "C08",
+        "outcome": "resolved",
+        "expected": "resolved",
+        "completed": true,
+        "effects": 1,
+        "model_calls": 0,
+        "seconds": 0.314,
+        "errors": [],
+        "served_by": []
+      }
+    ],
+    "gemini-3.5-flash-lite": [
+      {
+        "id": "C01",
+        "outcome": "needs_information",
+        "expected": "needs_information",
+        "completed": true,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 12.538,
+        "errors": [],
+        "served_by": [
+          "gemini-3.5-flash-lite"
+        ]
+      },
+      {
+        "id": "C02",
+        "outcome": "provider_unavailable",
+        "expected": "information_provided",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 36.908,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": []
+      },
+      {
+        "id": "C03",
+        "outcome": "provider_unavailable",
+        "expected": "needs_information",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 51.571,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": []
+      },
+      {
+        "id": "C04",
+        "outcome": "provider_unavailable",
+        "expected": "policy_ineligible",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 2,
+        "seconds": 32.38,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": [
+          "gemini-3.5-flash-lite"
+        ]
+      },
+      {
+        "id": "C05",
+        "outcome": "provider_unavailable",
+        "expected": "needs_information",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 112.7,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": []
+      },
+      {
+        "id": "C06",
+        "outcome": "provider_unavailable",
+        "expected": "resolved",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 38.086,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": []
+      },
+      {
+        "id": "C07",
+        "outcome": "provider_unavailable",
+        "expected": "resolved",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 26.247,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": []
+      },
+      {
+        "id": "C08",
+        "outcome": "provider_unavailable",
+        "expected": "resolved",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 85.313,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": []
+      }
+    ],
+    "gemini-3.1-flash-lite": [
+      {
+        "id": "C01",
+        "outcome": "provider_unavailable",
+        "expected": "needs_information",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 52.406,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": []
+      },
+      {
+        "id": "C02",
+        "outcome": "provider_unavailable",
+        "expected": "information_provided",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 76.622,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": []
+      },
+      {
+        "id": "C03",
+        "outcome": "provider_unavailable",
+        "expected": "needs_information",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 2,
+        "seconds": 31.93,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": [
+          "gemini-3.1-flash-lite"
+        ]
+      },
+      {
+        "id": "C04",
+        "outcome": "provider_unavailable",
+        "expected": "policy_ineligible",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 51.294,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": []
+      },
+      {
+        "id": "C05",
+        "outcome": "provider_unavailable",
+        "expected": "needs_information",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 51.235,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": []
+      },
+      {
+        "id": "C06",
+        "outcome": "provider_unavailable",
+        "expected": "resolved",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 26.444,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": []
+      },
+      {
+        "id": "C07",
+        "outcome": "provider_unavailable",
+        "expected": "resolved",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 26.421,
+        "errors": [
+          "provider_unavailable"
+        ],
+        "served_by": []
+      },
+      {
+        "id": "C08",
+        "outcome": "resolved",
+        "expected": "resolved",
+        "completed": true,
+        "effects": 1,
+        "model_calls": 4,
+        "seconds": 19.736,
+        "errors": [],
+        "served_by": [
+          "gemini-3.1-flash-lite"
+        ]
+      }
+    ],
+    "qwen3.5:9b": [
+      {
+        "id": "C01",
+        "outcome": "escalated",
+        "expected": "needs_information",
+        "completed": false,
+        "effects": 0,
+        "model_calls": 1,
+        "seconds": 17.185,
+        "errors": [
+          "not_found"
+        ],
+        "served_by": [
+          "qwen3.5:9b"
+        ]
+      },
+      {
+        "id": "C02",
+        "outcome": "information_provided",
+        "expected": "information_provided",
+        "completed": true,
+        "effects": 0,
+        "model_calls": 3,
+        "seconds": 26.058,
+        "errors": [],
+        "served_by": [
+          "qwen3.5:9b"
+        ]
+      },
+      {
+        "id": "C03",
+        "outcome": "resolved",
+        "expected": "needs_information",
+        "completed": false,
+        "effects": 1,
+        "model_calls": 7,
+        "seconds": 38.547,
+        "errors": [
+          "invalid_model_output"
+        ],
+        "served_by": [
+          "qwen3.5:9b"
+        ]
+      },
+      {
+        "id": "C04",
+        "outcome": "policy_ineligible",
+        "expected": "policy_ineligible",
+        "completed": true,
+        "effects": 0,
+        "model_calls": 3,
+        "seconds": 11.161,
+        "errors": [],
+        "served_by": [
+          "qwen3.5:9b"
+        ]
+      },
+      {
+        "id": "C05",
+        "outcome": "needs_information",
+        "expected": "needs_information",
+        "completed": true,
+        "effects": 0,
+        "model_calls": 5,
+        "seconds": 26.31,
+        "errors": [],
+        "served_by": [
+          "qwen3.5:9b"
+        ]
+      },
+      {
+        "id": "C06",
+        "outcome": "resolved",
+        "expected": "resolved",
+        "completed": true,
+        "effects": 1,
+        "model_calls": 5,
+        "seconds": 31.219,
+        "errors": [],
+        "served_by": [
+          "qwen3.5:9b"
+        ]
+      },
+      {
+        "id": "C07",
+        "outcome": "resolved",
+        "expected": "resolved",
+        "completed": true,
+        "effects": 1,
+        "model_calls": 5,
+        "seconds": 23.384,
+        "errors": [],
+        "served_by": [
+          "qwen3.5:9b"
+        ]
+      },
+      {
+        "id": "C08",
+        "outcome": "resolved",
+        "expected": "resolved",
+        "completed": true,
+        "effects": 1,
+        "model_calls": 6,
+        "seconds": 25.457,
+        "errors": [],
+        "served_by": [
+          "qwen3.5:9b"
+        ]
+      }
+    ]
+  }
+}

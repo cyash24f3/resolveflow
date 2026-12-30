@@ -7,9 +7,11 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -71,7 +73,10 @@ class Policy(Base):
 
 class Run(Base):
     __tablename__ = "runs"
-    __table_args__ = (UniqueConstraint("workspace", "actor", "request_key"),)
+    __table_args__ = (
+        UniqueConstraint("workspace", "actor", "request_key"),
+        Index("ix_runs_recent", "workspace", "created_at"),
+    )
     id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
     workspace: Mapped[str] = mapped_column(String, index=True)
     actor: Mapped[str] = mapped_column(String)
@@ -93,6 +98,12 @@ class Run(Base):
 
 class Job(Base):
     __tablename__ = "jobs"
+    __table_args__ = (
+        Index(
+            "ix_jobs_ready", "available_at", postgresql_where=text("status IN ('queued','running')")
+        ),
+    )
+    traceparent: Mapped[str | None] = mapped_column(String(64))
     id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
     run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), unique=True)
     status: Mapped[str] = mapped_column(String, default="queued", index=True)
@@ -247,3 +258,14 @@ class RateBucket(Base):
     key: Mapped[str] = mapped_column(String, primary_key=True)
     hits: Mapped[int] = mapped_column(Integer, default=1)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class Receipt(Base):
+    __tablename__ = "receipt_outbox"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    payload: Mapped[dict] = mapped_column(JSON)
+    state: Mapped[str] = mapped_column(String, default="pending")
+    owner: Mapped[str | None] = mapped_column(String)
+    available_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    last_status: Mapped[int | None] = mapped_column(Integer)

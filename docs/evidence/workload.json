@@ -1,0 +1,178 @@
+{
+  "scope": "Local PostgreSQL, warm connections, burst of baseline jobs. Equal parts clarification, tracking and pre-approval. Excludes human waits and external calls.",
+  "trials": [
+    {
+      "workers": 1,
+      "jobs": 48,
+      "errors": 0,
+      "seconds": 4.932,
+      "jobs_per_second": 9.73,
+      "queue_wait": {
+        "p50_ms": 2443.1,
+        "p95_ms": 4650.0
+      },
+      "until_decision": {
+        "p50_ms": 2473.8,
+        "p95_ms": 4678.6
+      }
+    },
+    {
+      "workers": 2,
+      "jobs": 48,
+      "errors": 0,
+      "seconds": 2.769,
+      "jobs_per_second": 17.33,
+      "queue_wait": {
+        "p50_ms": 1349.8,
+        "p95_ms": 2471.0
+      },
+      "until_decision": {
+        "p50_ms": 1454.5,
+        "p95_ms": 2615.4
+      }
+    },
+    {
+      "workers": 4,
+      "jobs": 48,
+      "errors": 0,
+      "seconds": 2.331,
+      "jobs_per_second": 20.59,
+      "queue_wait": {
+        "p50_ms": 950.6,
+        "p95_ms": 2020.2
+      },
+      "until_decision": {
+        "p50_ms": 1095.2,
+        "p95_ms": 2239.3
+      }
+    }
+  ],
+  "claim_plan": {
+    "Plan": {
+      "Node Type": "Limit",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 3.21,
+      "Total Cost": 3.22,
+      "Plan Rows": 1,
+      "Plan Width": 334,
+      "Actual Startup Time": 0.018,
+      "Actual Total Time": 0.018,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Shared Hit Blocks": 3,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0,
+      "Plans": [
+        {
+          "Node Type": "LockRows",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 3.21,
+          "Total Cost": 3.22,
+          "Plan Rows": 1,
+          "Plan Width": 334,
+          "Actual Startup Time": 0.017,
+          "Actual Total Time": 0.017,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 3,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "Sort",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 3.21,
+              "Total Cost": 3.21,
+              "Plan Rows": 1,
+              "Plan Width": 334,
+              "Actual Startup Time": 0.015,
+              "Actual Total Time": 0.015,
+              "Actual Rows": 1,
+              "Actual Loops": 1,
+              "Sort Key": [
+                "available_at"
+              ],
+              "Sort Method": "quicksort",
+              "Sort Space Used": 25,
+              "Sort Space Type": "Memory",
+              "Shared Hit Blocks": 2,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "jobs",
+                  "Alias": "jobs",
+                  "Startup Cost": 0.0,
+                  "Total Cost": 3.2,
+                  "Plan Rows": 1,
+                  "Plan Width": 334,
+                  "Actual Startup Time": 0.009,
+                  "Actual Total Time": 0.009,
+                  "Actual Rows": 1,
+                  "Actual Loops": 1,
+                  "Filter": "((available_at <= now()) AND (((status)::text = 'queued'::text) OR (((status)::text = 'running'::text) AND (lease_until < now()))))",
+                  "Rows Removed by Filter": 47,
+                  "Shared Hit Blocks": 2,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Planning": {
+      "Shared Hit Blocks": 67,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0
+    },
+    "Planning Time": 0.206,
+    "Triggers": [],
+    "Execution Time": 0.03
+  }
+}

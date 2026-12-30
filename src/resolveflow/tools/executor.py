@@ -5,6 +5,7 @@ from datetime import timedelta
 from pydantic import ValidationError
 from sqlalchemy import select
 
+from resolveflow.agent.providers import requested_action, required_clarification
 from resolveflow.domain.common import DomainError, canonical, clock, instant
 from resolveflow.domain.policy import applicable_policy, authorized_order, eligibility
 from resolveflow.jobs.queue import event, fence
@@ -159,6 +160,13 @@ class ToolExecutor:
             s.flush()
             return record(case)
         if name == "propose_resolution":
+            intent = requested_action(run)
+            if required_clarification(run) or (intent and intent != args.action):
+                raise DomainError(
+                    "invalid_arguments",
+                    "Confirm the customer's order and requested action before proposing a change",
+                    422,
+                )
             known = {o["observation_id"]: o for o in run.state.get("observations", [])}
             if not set(args.evidence_ids).issubset(known):
                 raise DomainError("invalid_arguments", "Proposal cites unknown observations", 422)
