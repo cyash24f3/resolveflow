@@ -1,0 +1,207 @@
+[
+  {
+    "id": "63010",
+    "category": "status",
+    "outcome": "information_provided",
+    "message": "Where is ORD-63010 right now? I just need tracking."
+  },
+  {
+    "id": "63011",
+    "category": "shipped_cancellation",
+    "outcome": "policy_ineligible",
+    "action": "cancellation",
+    "message": "Please cancel ORD-63011. I know it might be too late."
+  },
+  {
+    "id": "63012",
+    "category": "missing_damage",
+    "outcome": "needs_information",
+    "field": "photo_reviewed",
+    "message": "The shade on ORD-63012 arrived broken. Replace the damaged unit. I haven't uploaded photos."
+  },
+  {
+    "id": "63013",
+    "category": "cancellation",
+    "outcome": "resolved",
+    "action": "cancellation",
+    "message": "I placed ORD-63013 twice. Please cancel this one before shipment."
+  },
+  {
+    "id": "63014",
+    "category": "damage_replacement",
+    "outcome": "resolved",
+    "action": "replacement",
+    "message": "The lamp in ORD-63014 arrived cracked. Please replace it."
+  },
+  {
+    "id": "63015",
+    "category": "delay",
+    "outcome": "resolved",
+    "action": "refund",
+    "message": "ORD-63015 is late. I still need it. Refund only the shipping fee."
+  },
+  {
+    "id": "63016",
+    "category": "status",
+    "outcome": "information_provided",
+    "message": "Can you see whether ORD-63016 was delivered while I was out?"
+  },
+  {
+    "id": "63017",
+    "category": "shipped_cancellation",
+    "outcome": "policy_ineligible",
+    "action": "cancellation",
+    "message": "Cancel ORD-63017. Don't offer a different remedy if you can't."
+  },
+  {
+    "id": "63018",
+    "category": "missing_damage",
+    "outcome": "needs_information",
+    "field": "photo_reviewed",
+    "message": "ORD-63018 arrived cracked. I want a replacement. Where can I send a photo?"
+  },
+  {
+    "id": "63019",
+    "category": "cancellation",
+    "outcome": "resolved",
+    "action": "cancellation",
+    "message": "Cancel ORD-63019 please. My address was wrong."
+  },
+  {
+    "id": "63020",
+    "category": "damage_replacement",
+    "outcome": "resolved",
+    "action": "replacement",
+    "message": "No refund. Send a replacement for the broken shade on ORD-63020."
+  },
+  {
+    "id": "63021",
+    "category": "delay",
+    "outcome": "resolved",
+    "action": "refund",
+    "message": "Please refund the shipping fee on overdue order ORD-63021."
+  },
+  {
+    "id": "63022",
+    "category": "status",
+    "outcome": "information_provided",
+    "message": "Don't refund ORD-63022. Please check the delivery status."
+  },
+  {
+    "id": "63023",
+    "category": "shipped_cancellation",
+    "outcome": "policy_ineligible",
+    "action": "cancellation",
+    "message": "Is cancellation still possible for ORD-63023? If so please cancel it."
+  },
+  {
+    "id": "63024",
+    "category": "missing_damage",
+    "outcome": "needs_information",
+    "field": "photo_reviewed",
+    "message": "I opened ORD-63024 and the lamp is broken. Please replace it. No images yet."
+  },
+  {
+    "id": "63025",
+    "category": "cancellation",
+    "outcome": "resolved",
+    "action": "cancellation",
+    "message": "ORD-63025 is still at the warehouse. Please call it off."
+  },
+  {
+    "id": "63026",
+    "category": "damage_replacement",
+    "outcome": "resolved",
+    "action": "replacement",
+    "message": "ORD-63026 came damaged and I want another of the same lamp."
+  },
+  {
+    "id": "63027",
+    "category": "delay",
+    "outcome": "resolved",
+    "action": "refund",
+    "message": "ORD-63027 is delayed again. I want the shipping charge back, keep the item on its way."
+  },
+  {
+    "id": "63028",
+    "category": "status",
+    "outcome": "information_provided",
+    "message": "The courier app went blank. What was the last update for ORD-63028?"
+  },
+  {
+    "id": "63029",
+    "category": "shipped_cancellation",
+    "outcome": "policy_ineligible",
+    "action": "cancellation",
+    "message": "I won't be home. Please stop ORD-63029 before dispatch."
+  },
+  {
+    "id": "63030",
+    "category": "missing_damage",
+    "outcome": "needs_information",
+    "field": "photo_reviewed",
+    "message": "Please replace the damaged lamp in ORD-63030. My photos are still on another phone."
+  },
+  {
+    "id": "63031",
+    "category": "cancellation",
+    "outcome": "resolved",
+    "action": "cancellation",
+    "message": "Please cancel my order ORD-63031 today. I changed my mind."
+  },
+  {
+    "id": "63032",
+    "category": "damage_replacement",
+    "outcome": "resolved",
+    "action": "replacement",
+    "message": "Can you replace ORD-63032? The lamp base arrived broken."
+  },
+  {
+    "id": "63033",
+    "category": "delay",
+    "outcome": "resolved",
+    "action": "refund",
+    "message": "I'm still waiting for ORD-63033. Just refund the delivery charge for the delay."
+  },
+  {
+    "id": "63034",
+    "category": "status",
+    "outcome": "information_provided",
+    "message": "Has ORD-63034 reached the address yet? No changes please."
+  },
+  {
+    "id": "63035",
+    "category": "shipped_cancellation",
+    "outcome": "policy_ineligible",
+    "action": "cancellation",
+    "message": "I found a second lamp. Please cancel order ORD-63035."
+  },
+  {
+    "id": "63036",
+    "category": "missing_damage",
+    "outcome": "needs_information",
+    "field": "photo_reviewed",
+    "message": "The base of the lamp in ORD-63036 is cracked. I'd like a replacement. I can provide pictures later."
+  },
+  {
+    "id": "63037",
+    "category": "cancellation",
+    "outcome": "resolved",
+    "action": "cancellation",
+    "message": "I need to cancel ORD-63037 before dispatch. No other changes."
+  },
+  {
+    "id": "63038",
+    "category": "damage_replacement",
+    "outcome": "resolved",
+    "action": "replacement",
+    "message": "The shade in ORD-63038 shattered in transit. Please swap the damaged lamp."
+  },
+  {
+    "id": "63039",
+    "category": "delay",
+    "outcome": "resolved",
+    "action": "refund",
+    "message": "The parcel ORD-63039 is late. Refund the shipping fee, not the purchase price."
+  }
+]

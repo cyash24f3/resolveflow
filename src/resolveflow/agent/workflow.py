@@ -10,7 +10,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 
 from resolveflow.agent.providers import Baseline, Fixture, Provider, required_clarification
-from resolveflow.domain.common import DomainError, Scope
+from resolveflow.domain.common import DomainError, Scope, canonical
 from resolveflow.jobs.queue import event, fence
 from resolveflow.observability.tracing import span
 from resolveflow.settings import get_settings
@@ -129,14 +129,21 @@ class Workflow:
                 )
             clarification = required_clarification(run)
             observed = {obs["tool"]: obs for obs in state.get("observations", [])}
-            # A successful order read is followed by a trusted tracking lookup.
-            # This cannot authorize an action or count against model-call billing.
-            tracking = (
-                run.mode == "provider"
-                and "get_order" in observed
-                and "get_tracking" not in observed
-            )
-            if not (clarification or tracking) and run.mode == "provider":
+            # A read of either record requires its counterpart. Eligibility
+            # gaps take precedence over further model calls and case creation.
+            evidence = None
+            missing = []
+            if run.mode == "provider":
+                if "get_order" in observed and "get_tracking" not in observed:
+                    evidence = ("get_tracking", observed["get_order"]["data"]["id"])
+                elif "get_tracking" in observed and "get_order" not in observed:
+                    evidence = ("get_order", observed["get_tracking"]["data"]["order_id"])
+                check = observed.get("check_resolution_eligibility", {}).get("data", {})
+                if check.get("status") == "needs_information" and check.get(
+                    "facts_hash"
+                ) == canonical(run.facts):
+                    missing = check["missing"]
+            if not (clarification or evidence or missing) and run.mode == "provider":
                 state["model_calls"] = state.get("model_calls", 0) + 1
                 self.save(state)  # Reserve budget before an unknown provider outcome.
             with span("agent.decide", attributes={"run.mode": run.mode}) as step:
@@ -150,11 +157,22 @@ class Workflow:
                         "metadata": {"source": "intake"},
                     }
                     step.set_attribute("route", "clarification")
-                elif tracking:
+                elif missing:
                     decision = {
                         "call_id": str(uuid4()),
-                        "name": "get_tracking",
-                        "arguments": {"order_id": observed["get_order"]["data"]["id"]},
+                        "name": "request_clarification",
+                        "arguments": {
+                            "fields": missing,
+                            "question": "Provide the missing damage evidence before a case can proceed.",
+                        },
+                        "metadata": {"source": "required_evidence"},
+                    }
+                    step.set_attribute("route", "clarification")
+                elif evidence:
+                    decision = {
+                        "call_id": str(uuid4()),
+                        "name": evidence[0],
+                        "arguments": {"order_id": evidence[1]},
                         "metadata": {"source": "required_evidence"},
                     }
                     step.set_attribute("route", "required_evidence")
@@ -239,8 +257,6 @@ class Workflow:
                     final.evidence_ids = [checks[-1]["observation_id"]]
                 state.update(route="finish", final=final.model_dump())
             else:
-                from resolveflow.domain.common import canonical
-
                 if decision["name"] not in TOOLS:
                     raise DomainError("invalid_arguments", "Unknown tool", 422)
                 fingerprint = canonical(

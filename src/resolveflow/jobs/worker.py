@@ -12,6 +12,7 @@ from langgraph.types import Command
 from opentelemetry.trace import SpanKind
 from sqlalchemy import select
 
+from resolveflow.agent.providers import Provider
 from resolveflow.agent.workflow import Workflow, final_for
 from resolveflow.domain.common import DomainError, clock
 from resolveflow.jobs.notifications import deliver_one
@@ -75,7 +76,11 @@ def process(factory, saver, run_id, owner, provider=None):
         with span(
             "job.process", context=context, kind=SpanKind.CONSUMER, attributes=attrs
         ) as delivery:
-            investigate(factory, saver, run_id, owner, provider, delivery)
+            if run.mode == "provider" and provider is None:
+                with Provider.connection() as client:
+                    investigate(factory, saver, run_id, owner, Provider(client), delivery)
+            else:
+                investigate(factory, saver, run_id, owner, provider, delivery)
     except DomainError as exc:
         if exc.code not in ("lost_lease", "cancelled"):
             fail(factory, run_id, owner, exc.code)

@@ -5,7 +5,12 @@ from datetime import timedelta
 from pydantic import ValidationError
 from sqlalchemy import select
 
-from resolveflow.agent.providers import requested_action, required_clarification
+from resolveflow.agent.providers import (
+    asks_for_status,
+    explicitly_declined,
+    requested_action,
+    required_clarification,
+)
 from resolveflow.domain.common import DomainError, canonical, clock, instant
 from resolveflow.domain.policy import applicable_policy, authorized_order, eligibility
 from resolveflow.jobs.queue import event, fence
@@ -98,7 +103,7 @@ class ToolExecutor:
             run.clarification = {"fields": fields, "question": args.question}
             return run.clarification
         order = authorized_order(s, self.scope, args.order_id)
-        mentioned = set(re.findall(r"\bORD-[A-Za-z0-9]+\b", run.request, re.I))
+        mentioned = set(re.findall(r"\bORD-[A-Z0-9]+\b", run.request.upper()))
         selected_order = run.facts.get("order_id") or (
             next(iter(mentioned)).upper() if len(mentioned) == 1 else None
         )
@@ -144,6 +149,19 @@ class ToolExecutor:
         if name == "check_resolution_eligibility":
             return eligibility(s, self.scope, run, args)
         if name == "create_case":
+            if run.mode == "provider" and not any(
+                o["tool"] == "check_resolution_eligibility"
+                and o["data"]["status"] == "eligible"
+                and o["data"].get("order_id") == order.id
+                and o["data"].get("order_revision") == order.revision
+                and o["data"].get("facts_hash") == canonical(run.facts)
+                for o in run.state.get("observations", [])
+            ):
+                raise DomainError(
+                    "invalid_arguments",
+                    "Check eligibility and obtain missing evidence before creating a case",
+                    422,
+                )
             existing = s.scalar(select(Case).where(Case.run_id == run.id))
             if existing:
                 if existing.order_id != args.order_id or existing.category != args.category:
@@ -161,7 +179,12 @@ class ToolExecutor:
             return record(case)
         if name == "propose_resolution":
             intent = requested_action(run)
-            if required_clarification(run) or (intent and intent != args.action):
+            if (
+                required_clarification(run)
+                or (intent and intent != args.action)
+                or explicitly_declined(run, args.action)
+                or (not intent and asks_for_status(run.request))
+            ):
                 raise DomainError(
                     "invalid_arguments",
                     "Confirm the customer's order and requested action before proposing a change",

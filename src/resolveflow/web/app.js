@@ -230,32 +230,30 @@ const modelName = (id) =>
   id === "gemini-3.5-flash-lite" ? "Gemini 3.5 Flash Lite" : id;
 function results() {
   const data = config.results;
-  if (!data?.workflow) return "<p>Benchmark report unavailable.</p>";
-  const { routing, workflow, recovery, trials } = data;
+  if (!data?.investigations) return "<p>Benchmark report unavailable.</p>";
+  const { routing, investigations, workflow, recovery } = data;
   const score = (metric) => `${metric.numerator}/${metric.denominator}`;
-  const first = trials[0],
-    last = trials.at(-1);
   return (
     title(
       "RECORDED TESTS",
       "Benchmarks",
-      "Synthetic orders · local tests · simulated approvals",
+      "Synthetic requests · recorded runs · simulated approvals",
     ) +
     `<div class="bench-flow">
     <section><div class="bench-step">01</div><div>
       <h3>Understand the request</h3>
       <p>${e(modelName(routing.model))} identified the right action in <b>${routing.correct}/${routing.count}</b> messages. Rules matched <b>${routing.rules}/${routing.count}</b> on the same set.</p>
-      <p class="muted">Gemini understood “void it” as a cancellation. It also suggested a refund without an order ID. ResolveFlow asks for the ID before looking up an order.</p>
+      <p class="muted">Both misses involved a missing order number. The server asks for it before looking up an order.</p>
     </div></section>
     <section><div class="bench-step">02</div><div>
-      <h3>Check the decision</h3>
-      <p>The rules engine passed <b>${score(workflow.task_completion)}</b> workflow tests. All <b>${workflow.approval_compliance.denominator}</b> approval checks passed.</p>
-      <p class="muted">These tests check the final decision, approval and ledger entry. They run without a model.</p>
+      <h3>Resolve the case</h3>
+      <p>The AI-assisted workflow passed <b>${investigations.correct}/${investigations.count}</b> cases. Rules passed <b>${investigations.rules}/${investigations.count}</b>. Each case checks the decision, approval and ledger.</p>
+      <p class="muted">Tool use passed ${investigations.tools}/${investigations.count} checks. The audit found ${investigations.violations} policy violations. One case stopped at intake before a model call.</p>
     </div></section>
     <section><div class="bench-step">03</div><div>
       <h3>Recover without duplicates</h3>
       <p>A worker stopped after recording a change. After restart, the ledger still held <b>${recovery.effects_after_restart} entry</b> for that action.</p>
-      <p class="muted">In a separate load test with ${first.jobs} requests, four workers processed ${last.jobs_per_second} jobs per second. One worker processed ${first.jobs_per_second}.</p>
+      <p class="muted">Separate rules tests passed ${score(workflow.task_completion)} scenarios, including ${score(workflow.approval_compliance)} approval checks.</p>
     </div></section></div>
     <a class="text-link" target="_blank" rel="noreferrer" href="https://github.com/cyash24f3/resolveflow/blob/main/docs/RESULTS.md">Test methods and evidence</a>`
   );
@@ -352,7 +350,7 @@ function proposalCard(p) {
         : d.action === "replacement"
           ? `${d.quantity} item${d.quantity === 1 ? "" : "s"} replacement`
           : words(d.action);
-  return `<div class="proposal"><div class="proposal-top"><span class="eyebrow">SIMULATED ${e(d.action.toUpperCase())}</span><span class="pill">${e(p.status)}</span></div><div class="proposal-effect">${e(exact)}</div><div class="proposal-grid"><div><small>Order / customer</small>${e(d.order_id)} / ${e(d.customer_id)}</div><div><small>Business record revision</small>${d.order_revision}</div><div><small>Policy / rules</small>${e(d.policy_id)} · ${e(d.rule_ids.join(", "))}</div><div><small>Approval expiry</small>${e(stamp(p.expires_at))}</div></div><details class="muted"><summary>Inspect immutable payload & hash</summary><pre>${pretty(p)}</pre></details>${p.status === "pending" ? `<div class="proposal-actions"><button class="primary" data-decision="approve" data-proposal="${e(p.id)}" ${session.role === "supervisor" ? "" : "disabled"}>Approve exact effect ✓</button><button class="secondary danger" data-decision="reject" data-proposal="${e(p.id)}" ${session.role === "supervisor" ? "" : "disabled"}>Reject</button></div><p class="muted">${session.role !== "supervisor" ? "Switch to a supervisor session to decide." : "Approval binds to this payload, hash and revision. Changed facts require a new proposal."}</p>` : ""}</div>`;
+  return `<div class="proposal"><div class="proposal-top"><span class="eyebrow">SIMULATED ${e(d.action.toUpperCase())}</span><span class="pill">${e(p.status)}</span></div><div class="proposal-effect">${e(exact)}</div>${d.action === "refund" && d.currency === "INR" ? `<div class="fx-estimate"><button class="text-link" data-estimate="${e(p.id)}">Show currency estimates</button><p aria-live="polite" class="muted"></p></div>` : ""}<div class="proposal-grid"><div><small>Order / customer</small>${e(d.order_id)} / ${e(d.customer_id)}</div><div><small>Business record revision</small>${d.order_revision}</div><div><small>Policy / rules</small>${e(d.policy_id)} · ${e(d.rule_ids.join(", "))}</div><div><small>Approval expiry</small>${e(stamp(p.expires_at))}</div></div><details class="muted"><summary>Inspect immutable payload & hash</summary><pre>${pretty(p)}</pre></details>${p.status === "pending" ? `<div class="proposal-actions"><button class="primary" data-decision="approve" data-proposal="${e(p.id)}" ${session.role === "supervisor" ? "" : "disabled"}>Approve exact effect ✓</button><button class="secondary danger" data-decision="reject" data-proposal="${e(p.id)}" ${session.role === "supervisor" ? "" : "disabled"}>Reject</button></div><p class="muted">${session.role !== "supervisor" ? "Switch to a supervisor session to decide." : "Approval binds to this payload, hash and revision. Changed facts require a new proposal."}</p>` : ""}</div>`;
 }
 function renderApprovals() {
   const all = runs.filter((r) => r.proposal_id),
@@ -412,6 +410,31 @@ function renderEvaluation() {
 document.addEventListener("click", async (event) => {
   const button = event.target.closest("button");
   if (!button) return;
+  if (button.dataset.estimate) {
+    const output = button.nextElementSibling;
+    button.disabled = true;
+    output.textContent = "Checking reference rates…";
+    try {
+      const quote = await api(
+        "/proposals/" +
+          encodeURIComponent(button.dataset.estimate) +
+          "/estimate",
+      );
+      output.textContent =
+        Object.entries(quote.estimates_minor)
+          .map(([code, value]) => code + " " + (value / 100).toFixed(2))
+          .join(" · ") +
+        " — Frankfurter, " +
+        quote.as_of +
+        ". Approval stays in INR.";
+      button.hidden = true;
+    } catch {
+      output.textContent = "Estimates unavailable. Approval stays in INR.";
+    } finally {
+      button.disabled = false;
+    }
+    return;
+  }
   if (button.dataset.scenario) {
     sample = button.dataset.scenario;
     render();

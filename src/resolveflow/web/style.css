@@ -1078,3 +1078,15 @@ dialog p {
     font-size: 16px;
   }
 }
+
+.fx-estimate {
+  margin: 6px 0 14px;
+}
+.fx-estimate .text-link,
+.fx-estimate .muted {
+  font-size: 13px;
+}
+.fx-estimate .text-link {
+  padding: 0;
+  color: var(--blue);
+}

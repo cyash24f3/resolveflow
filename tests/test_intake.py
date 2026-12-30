@@ -102,3 +102,48 @@ def test_automatic_tracking_has_no_fake_model_turn(make_run, work):
 )
 def test_negation_and_indecision(message, expected):
     assert rules(message) == expected
+
+
+def test_distinguishes_uncertain_shipping_from_uncertain_action():
+    assert rules("Please cancel ORD-42. I know it might be too late.") == "cancellation"
+    assert rules("I might want to cancel ORD-42.") == "clarify"
+    assert rules("Refund ORD-42. I do not want an exchange.") == "refund"
+
+
+def test_tracking_first_gets_verified_order_before_final(make_run, work):
+    class TrackingFirst:
+        def next(self, run, state):
+            if not state.get("observations"):
+                return {
+                    "call_id": "tracking",
+                    "name": "get_tracking",
+                    "arguments": {"order_id": "ORD-1001"},
+                }
+            assert [o["tool"] for o in state["observations"]] == ["get_tracking", "get_order"]
+            return {"final": {"outcome": "information_provided", "explanation": "Checked."}}
+
+    make_run("What was the last update for ORD-1001?", mode="provider")
+    run = work(TrackingFirst())
+    assert run.final["outcome"] == "information_provided" and run.state["model_calls"] == 2
+
+
+def test_missing_evidence_pauses_before_case_creation(make_run, work):
+    class NeedEvidence:
+        def next(self, run, state):
+            assert not state.get("observations")
+            return {
+                "call_id": "eligibility",
+                "name": "check_resolution_eligibility",
+                "arguments": {
+                    "order_id": "ORD-1001",
+                    "reason": "damage",
+                    "action": "replacement",
+                    "quantity": 1,
+                },
+            }
+
+    make_run("Replace ORD-1001. It arrived cracked.", mode="provider", facts={})
+    run = work(NeedEvidence())
+    assert run.status == "awaiting_information" and run.state["model_calls"] == 1
+    assert "photo_reviewed" in run.clarification["fields"]
+    assert not run.proposal_id

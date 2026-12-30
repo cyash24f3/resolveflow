@@ -33,3 +33,7 @@ An approval request contains no action amount or quantity. Those exist only in t
 Developer endpoints: `/runs/{id}/trace`, `/metrics`, `/evaluations`, and eligible `/runs/{id}/retry`. Operators can inspect concise observations and actual committed effects, not full protected traces. `/runs/{id}/cancel` prevents new effects once its lock wins. Health `/health` is liveness; `/ready` checks DB, checkpoint table and initialization; provider status is reported separately as disabled or configured-but-unverified.
 
 Public configuration is available at `GET /config`. `POST /auth/logout` revokes the session server-side. `POST /runs/{id}/reinvestigate` accepts a new `idempotency_key` and optional corrected facts for an eligible failed, escalated, cancelled or expired investigation. It returns a new run; old proposals and approvals remain immutable.
+
+## Refund estimates
+
+`GET /api/v1/proposals/{proposal_id}/estimate` requires access to the proposal. It returns integer minor-unit estimates for USD, EUR and GBP plus the reference date. The server reads INR rates from [Frankfurter](https://api.frankfurter.dev/v1/latest?base=INR&symbols=USD,EUR,GBP). Only currency codes leave the server. Rates are cached for one hour. Missing, invalid or stale data returns HTTP 503. The proposal, supervisor decision and ledger always use the original INR amount.

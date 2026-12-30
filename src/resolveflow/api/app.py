@@ -21,6 +21,7 @@ from resolveflow.api.security import consume_limit, verify_password
 from resolveflow.approvals.service import decide, scoped_run
 from resolveflow.domain.common import DomainError, canonical, instant
 from resolveflow.domain.policy import authorized_order
+from resolveflow.domain.rates import reference_rates
 from resolveflow.jobs.queue import TERMINAL, enqueue, event
 from resolveflow.observability.tracing import span
 from resolveflow.settings import get_settings
@@ -624,6 +625,17 @@ def proposal_detail(proposal_id: str, scope=Depends(identity)):
         return record(p)
 
 
+@app.get("/api/v1/proposals/{proposal_id}/estimate")
+def refund_estimate(proposal_id: str, scope=Depends(identity)):
+    proposal = proposal_detail(proposal_id, scope)
+    payload = proposal["payload"]
+    if proposal["payload_hash"] != canonical(payload):
+        raise DomainError("conflict", "Proposal integrity check failed")
+    if payload["action"] != "refund" or payload["currency"] != "INR":
+        raise DomainError("invalid_arguments", "Only INR refunds have estimates", 422)
+    return reference_rates.estimate(payload["amount_minor"])
+
+
 @app.post("/api/v1/runs/{run_id}/cancel")
 def cancel(run_id: str, scope=Depends(identity)):
     with sessions().begin() as s:
@@ -768,7 +780,11 @@ def sandbox(scope=Depends(identity)):
             "effects": [
                 record(e) for e in s.scalars(select(Effect).where(Effect.run_id.in_(run_ids)))
             ],
-            "policies": [record(p) for p in s.scalars(select(Policy))],
+            "policies": [
+                record(p)
+                for p in s.scalars(select(Policy))
+                if scope.workspace.startswith("guest-") or p.id != "POL-GUEST"
+            ],
             "simulated": True,
         }
 

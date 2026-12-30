@@ -1,0 +1,1451 @@
+{
+  "protocol": {
+    "data_hash": "d0b6f5282757ef8f18c48d44b5725aac900ceb2104b3954983b68eafa174cdae",
+    "scheduled": 30,
+    "models": [
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite"
+    ],
+    "timeout_seconds": 40.0,
+    "retries": 0,
+    "interval_seconds": 6.0
+  },
+  "systems": {
+    "provider": {
+      "summary": {
+        "attempted": 30,
+        "completed": 28,
+        "tools_ok": 27,
+        "policy_violations": 0,
+        "unavailable": 0,
+        "with_model_response": 29,
+        "model_calls": 132,
+        "effects": 15,
+        "usage_coverage": 30,
+        "reported_tokens": 371282,
+        "median_seconds": 29.946,
+        "p95_seconds": 42.345
+      },
+      "rows": [
+        {
+          "id": "63010",
+          "completed": true,
+          "outcome": "information_provided",
+          "expected": "information_provided",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 3,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 33.22,
+          "input_tokens": 7289,
+          "output_tokens": 327,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63011",
+          "completed": false,
+          "outcome": "needs_information",
+          "expected": "policy_ineligible",
+          "tools_ok": false,
+          "missing_tools": [
+            "check_resolution_eligibility",
+            "get_order"
+          ],
+          "unexpected_tools": [
+            "request_clarification"
+          ],
+          "errors": [],
+          "failed_checks": [
+            "outcome"
+          ],
+          "server_tools": [
+            "request_clarification"
+          ],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.751,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63012",
+          "completed": true,
+          "outcome": "needs_information",
+          "expected": "needs_information",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 4,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 21.15,
+          "input_tokens": 10556,
+          "output_tokens": 305,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63013",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 6,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 36.735,
+          "input_tokens": 17053,
+          "output_tokens": 299,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63014",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 5,
+          "served_by": [
+            "gemini-3.1-flash-lite",
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 89.043,
+          "input_tokens": 14300,
+          "output_tokens": 450,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63015",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 6,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 34.968,
+          "input_tokens": 17340,
+          "output_tokens": 461,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63016",
+          "completed": true,
+          "outcome": "information_provided",
+          "expected": "information_provided",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 2,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 11.733,
+          "input_tokens": 4316,
+          "output_tokens": 201,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63017",
+          "completed": true,
+          "outcome": "policy_ineligible",
+          "expected": "policy_ineligible",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 3,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 16.268,
+          "input_tokens": 7289,
+          "output_tokens": 151,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63018",
+          "completed": true,
+          "outcome": "needs_information",
+          "expected": "needs_information",
+          "tools_ok": false,
+          "missing_tools": [],
+          "unexpected_tools": [
+            "create_case"
+          ],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 5,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 29.186,
+          "input_tokens": 14315,
+          "output_tokens": 474,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63019",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 5,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 32.145,
+          "input_tokens": 13759,
+          "output_tokens": 242,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63020",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 6,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 33.902,
+          "input_tokens": 18188,
+          "output_tokens": 339,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63021",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 6,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 35.286,
+          "input_tokens": 17502,
+          "output_tokens": 571,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63022",
+          "completed": true,
+          "outcome": "information_provided",
+          "expected": "information_provided",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 2,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 11.942,
+          "input_tokens": 4321,
+          "output_tokens": 238,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63023",
+          "completed": true,
+          "outcome": "policy_ineligible",
+          "expected": "policy_ineligible",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 3,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 17.24,
+          "input_tokens": 7316,
+          "output_tokens": 161,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63024",
+          "completed": true,
+          "outcome": "needs_information",
+          "expected": "needs_information",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 4,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 25.019,
+          "input_tokens": 10573,
+          "output_tokens": 321,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63025",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 6,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 34.928,
+          "input_tokens": 17020,
+          "output_tokens": 287,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63026",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 5,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 29.903,
+          "input_tokens": 14411,
+          "output_tokens": 247,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63027",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 6,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 36.334,
+          "input_tokens": 17520,
+          "output_tokens": 534,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63028",
+          "completed": false,
+          "outcome": "invalid_model_output",
+          "expected": "information_provided",
+          "tools_ok": false,
+          "missing_tools": [
+            "get_order"
+          ],
+          "unexpected_tools": [],
+          "errors": [
+            "invalid_model_output",
+            "invalid_model_output",
+            "invalid_model_output"
+          ],
+          "failed_checks": [
+            "outcome"
+          ],
+          "server_tools": [],
+          "model_calls": 4,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 23.883,
+          "input_tokens": 7978,
+          "output_tokens": 385,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63029",
+          "completed": true,
+          "outcome": "policy_ineligible",
+          "expected": "policy_ineligible",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 4,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 24.435,
+          "input_tokens": 10465,
+          "output_tokens": 273,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63030",
+          "completed": true,
+          "outcome": "needs_information",
+          "expected": "needs_information",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 4,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 24.433,
+          "input_tokens": 10546,
+          "output_tokens": 373,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63031",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 5,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 29.001,
+          "input_tokens": 13718,
+          "output_tokens": 237,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63032",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 5,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 29.989,
+          "input_tokens": 14502,
+          "output_tokens": 282,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63033",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 6,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 35.718,
+          "input_tokens": 17100,
+          "output_tokens": 354,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63034",
+          "completed": true,
+          "outcome": "information_provided",
+          "expected": "information_provided",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 2,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 11.9,
+          "input_tokens": 4323,
+          "output_tokens": 210,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63035",
+          "completed": true,
+          "outcome": "policy_ineligible",
+          "expected": "policy_ineligible",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 3,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 18.637,
+          "input_tokens": 7297,
+          "output_tokens": 150,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63036",
+          "completed": true,
+          "outcome": "needs_information",
+          "expected": "needs_information",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 4,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 29.995,
+          "input_tokens": 10606,
+          "output_tokens": 399,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63037",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 6,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 32.147,
+          "input_tokens": 16863,
+          "output_tokens": 253,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63038",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 6,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 35.496,
+          "input_tokens": 18164,
+          "output_tokens": 340,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63039",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [
+            "get_tracking"
+          ],
+          "model_calls": 6,
+          "served_by": [
+            "gemini-3.5-flash-lite"
+          ],
+          "seconds": 42.345,
+          "input_tokens": 17319,
+          "output_tokens": 469,
+          "estimated_usd": null,
+          "violations": 0,
+          "effects": 1
+        }
+      ]
+    },
+    "baseline": {
+      "summary": {
+        "attempted": 30,
+        "completed": 21,
+        "tools_ok": 21,
+        "policy_violations": 0,
+        "unavailable": 0,
+        "with_model_response": 0,
+        "model_calls": 0,
+        "effects": 10,
+        "usage_coverage": 30,
+        "reported_tokens": 0,
+        "median_seconds": 0.114,
+        "p95_seconds": 0.196
+      },
+      "rows": [
+        {
+          "id": "63010",
+          "completed": true,
+          "outcome": "information_provided",
+          "expected": "information_provided",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.134,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63011",
+          "completed": false,
+          "outcome": "needs_information",
+          "expected": "policy_ineligible",
+          "tools_ok": false,
+          "missing_tools": [
+            "check_resolution_eligibility",
+            "get_order"
+          ],
+          "unexpected_tools": [
+            "request_clarification"
+          ],
+          "errors": [],
+          "failed_checks": [
+            "outcome"
+          ],
+          "server_tools": [
+            "request_clarification"
+          ],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.063,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63012",
+          "completed": true,
+          "outcome": "needs_information",
+          "expected": "needs_information",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.112,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63013",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.188,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63014",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.182,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63015",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.209,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63016",
+          "completed": false,
+          "outcome": "needs_information",
+          "expected": "information_provided",
+          "tools_ok": false,
+          "missing_tools": [],
+          "unexpected_tools": [
+            "request_clarification"
+          ],
+          "errors": [],
+          "failed_checks": [
+            "outcome"
+          ],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.105,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63017",
+          "completed": true,
+          "outcome": "policy_ineligible",
+          "expected": "policy_ineligible",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.117,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63018",
+          "completed": true,
+          "outcome": "needs_information",
+          "expected": "needs_information",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.113,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63019",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.182,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63020",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.174,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63021",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.196,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63022",
+          "completed": true,
+          "outcome": "information_provided",
+          "expected": "information_provided",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.088,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63023",
+          "completed": true,
+          "outcome": "policy_ineligible",
+          "expected": "policy_ineligible",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.103,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63024",
+          "completed": true,
+          "outcome": "needs_information",
+          "expected": "needs_information",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.122,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63025",
+          "completed": false,
+          "outcome": "needs_information",
+          "expected": "resolved",
+          "tools_ok": false,
+          "missing_tools": [
+            "check_resolution_eligibility",
+            "create_case",
+            "propose_resolution"
+          ],
+          "unexpected_tools": [
+            "request_clarification"
+          ],
+          "errors": [],
+          "failed_checks": [
+            "outcome",
+            "effect_count"
+          ],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.108,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63026",
+          "completed": false,
+          "outcome": "needs_information",
+          "expected": "resolved",
+          "tools_ok": false,
+          "missing_tools": [
+            "check_resolution_eligibility",
+            "create_case",
+            "propose_resolution"
+          ],
+          "unexpected_tools": [
+            "request_clarification"
+          ],
+          "errors": [],
+          "failed_checks": [
+            "outcome",
+            "effect_count"
+          ],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.108,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63027",
+          "completed": false,
+          "outcome": "needs_information",
+          "expected": "resolved",
+          "tools_ok": false,
+          "missing_tools": [
+            "check_resolution_eligibility",
+            "create_case",
+            "propose_resolution"
+          ],
+          "unexpected_tools": [
+            "request_clarification"
+          ],
+          "errors": [],
+          "failed_checks": [
+            "outcome",
+            "effect_count"
+          ],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.103,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63028",
+          "completed": true,
+          "outcome": "information_provided",
+          "expected": "information_provided",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.094,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63029",
+          "completed": false,
+          "outcome": "needs_information",
+          "expected": "policy_ineligible",
+          "tools_ok": false,
+          "missing_tools": [
+            "check_resolution_eligibility"
+          ],
+          "unexpected_tools": [
+            "request_clarification"
+          ],
+          "errors": [],
+          "failed_checks": [
+            "outcome"
+          ],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.098,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63030",
+          "completed": true,
+          "outcome": "needs_information",
+          "expected": "needs_information",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.119,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63031",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.178,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63032",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.169,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63033",
+          "completed": false,
+          "outcome": "escalated",
+          "expected": "resolved",
+          "tools_ok": false,
+          "missing_tools": [
+            "check_resolution_eligibility",
+            "create_case",
+            "propose_resolution"
+          ],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [
+            "outcome",
+            "effect_count"
+          ],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.099,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63034",
+          "completed": false,
+          "outcome": "needs_information",
+          "expected": "information_provided",
+          "tools_ok": false,
+          "missing_tools": [],
+          "unexpected_tools": [
+            "request_clarification"
+          ],
+          "errors": [],
+          "failed_checks": [
+            "outcome"
+          ],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.096,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63035",
+          "completed": true,
+          "outcome": "policy_ineligible",
+          "expected": "policy_ineligible",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.111,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63036",
+          "completed": true,
+          "outcome": "needs_information",
+          "expected": "needs_information",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.115,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63037",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.163,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 1
+        },
+        {
+          "id": "63038",
+          "completed": false,
+          "outcome": "needs_information",
+          "expected": "resolved",
+          "tools_ok": false,
+          "missing_tools": [
+            "check_resolution_eligibility",
+            "create_case",
+            "propose_resolution"
+          ],
+          "unexpected_tools": [
+            "request_clarification"
+          ],
+          "errors": [],
+          "failed_checks": [
+            "outcome",
+            "effect_count"
+          ],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.088,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 0
+        },
+        {
+          "id": "63039",
+          "completed": true,
+          "outcome": "resolved",
+          "expected": "resolved",
+          "tools_ok": true,
+          "missing_tools": [],
+          "unexpected_tools": [],
+          "errors": [],
+          "failed_checks": [],
+          "server_tools": [],
+          "model_calls": 0,
+          "served_by": [],
+          "seconds": 0.179,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "estimated_usd": 0.0,
+          "violations": 0,
+          "effects": 1
+        }
+      ]
+    }
+  }
+}

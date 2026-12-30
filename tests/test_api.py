@@ -274,3 +274,35 @@ def test_concurrent_queue_admission(db, monkeypatch):
     assert sum(x is not None for x in result) == 1
     idx = next(i for i, x in enumerate(result) if x)
     assert submit(idx) == result[idx]
+
+
+def test_quote_cannot_change_a_proposal_or_bypass_scope(client, make_run, work, monkeypatch):
+    from resolveflow.domain.common import DomainError
+    from resolveflow.domain.rates import reference_rates
+
+    make_run("Please refund ORD-1001. The item arrived damaged.", mode="baseline")
+    run = work()
+    assert run.status == "awaiting_approval"
+    url = f"/api/v1/proposals/{run.proposal_id}"
+    assert client.get(url + "/estimate").status_code == 401
+    auth(client)
+    original = client.get(url).json()
+    calls = []
+
+    def quote(amount):
+        calls.append(amount)
+        return {"amount_minor": amount}
+
+    monkeypatch.setattr(reference_rates, "estimate", quote)
+    assert client.get(url + "/estimate").json() == {
+        "amount_minor": original["payload"]["amount_minor"]
+    }
+    assert client.get("/api/v1/proposals/absent/estimate").status_code == 404
+    assert len(calls) == 1
+
+    def offline(amount):
+        raise DomainError("rates_unavailable", "Unavailable", 503)
+
+    monkeypatch.setattr(reference_rates, "estimate", offline)
+    assert client.get(url + "/estimate").status_code == 503
+    assert client.get(url).json() == original

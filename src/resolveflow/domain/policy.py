@@ -23,9 +23,12 @@ def authorized_order(session, scope, order_id: str) -> Order:
 
 
 def applicable_policy(session, order: Order) -> Policy:
+    coverage = select(Policy)
+    if not order.workspace.startswith("guest-"):
+        coverage = coverage.where(Policy.id != "POL-GUEST")
     policies = list(
         session.scalars(
-            select(Policy).where(
+            coverage.where(
                 Policy.effective_from <= order.purchased_at,
                 Policy.effective_until > order.purchased_at,
             )

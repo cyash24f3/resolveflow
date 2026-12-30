@@ -48,7 +48,15 @@ def main():
         panel.wait_for(state="visible")
         assert panel.locator(".bench-flow section").count() == 3
         assert panel.locator("details, summary").count() == 0
-        for text in ("Gemini 3.5 Flash Lite", "18/20", "12/20", "100/100", "1 entry"):
+        for text in (
+            "Gemini 3.5 Flash Lite",
+            "118/120",
+            "68/120",
+            "28/30",
+            "21/30",
+            "100/100",
+            "1 entry",
+        ):
             assert text in panel.inner_text()
         page.set_viewport_size({"width": 340, "height": 750})
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
@@ -117,10 +125,17 @@ def main():
         ) as submitted:
             page.locator('#new-request button[type="submit"]').click()
         rejected_id = submitted.value.json()["id"]
-        wait_for(rejected_id, ["awaiting_approval"])
+        refund = wait_for(rejected_id, ["awaiting_approval"])
         page.locator('#content [data-guest="supervisor"]').click(timeout=15000)
         page.locator('#content [data-guest="supervisor"]').wait_for(state="hidden")
         page.locator(f'#content [data-run="{rejected_id}"]').click()
+        with page.expect_response(lambda r: r.url.endswith("/estimate")) as response:
+            page.locator("#content [data-estimate]").click()
+        assert response.value.status in (200, 503)
+        if response.value.status == 200:
+            quote = response.value.json()
+            assert quote["amount_minor"] == refund["proposal"]["payload"]["amount_minor"]
+            assert set(quote["estimates_minor"]) == {"USD", "EUR", "GBP"}
         page.locator('#content [data-decision="reject"]').click()
         rejected = wait_for(rejected_id, ["rejected"])
         assert rejected["committed_effects"] == []
@@ -143,6 +158,12 @@ def main():
             ).status
             == 404
         )
+        assert (
+            other.request.get(
+                args.base_url + "/api/v1/proposals/" + refund["proposal"]["id"] + "/estimate"
+            ).status
+            == 404
+        )
         assert not errors, errors
         report = {
             "verified": True,
@@ -155,6 +176,7 @@ def main():
             "cross_visitor_access_blocked": True,
             "mobile_overflow": False,
             "benchmark_summary": True,
+            "refund_estimate_http": response.value.status,
             "browser_errors": errors,
             "url": args.base_url,
         }

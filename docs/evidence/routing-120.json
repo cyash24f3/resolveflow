@@ -1,0 +1,796 @@
+{
+  "data_hash": "f45e5d87a3edfdbec17d7241f7a305ad9f23835caa7d1455fd76599ff51519c8",
+  "rules": {
+    "scheduled": 120,
+    "returned": 120,
+    "correct": 68,
+    "unavailable": 0
+  },
+  "rows": [
+    {
+      "index": 0,
+      "expected": "replacement",
+      "rules": "clarify",
+      "gemini": "replacement"
+    },
+    {
+      "index": 1,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 2,
+      "expected": "cancellation",
+      "rules": "clarify",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 3,
+      "expected": "refund",
+      "rules": "clarify",
+      "gemini": "refund"
+    },
+    {
+      "index": 4,
+      "expected": "cancellation",
+      "rules": "clarify",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 5,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 6,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 7,
+      "expected": "replacement",
+      "rules": "clarify",
+      "gemini": "replacement"
+    },
+    {
+      "index": 8,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 9,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 10,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 11,
+      "expected": "clarify",
+      "rules": "refund",
+      "gemini": "clarify"
+    },
+    {
+      "index": 12,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 13,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 14,
+      "expected": "refund",
+      "rules": "clarify",
+      "gemini": "refund"
+    },
+    {
+      "index": 15,
+      "expected": "replacement",
+      "rules": "replacement",
+      "gemini": "replacement"
+    },
+    {
+      "index": 16,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 17,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 18,
+      "expected": "cancellation",
+      "rules": "clarify",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 19,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 20,
+      "expected": "cancellation",
+      "rules": "clarify",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 21,
+      "expected": "replacement",
+      "rules": "clarify",
+      "gemini": "replacement"
+    },
+    {
+      "index": 22,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 23,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 24,
+      "expected": "refund",
+      "rules": "clarify",
+      "gemini": "refund"
+    },
+    {
+      "index": 25,
+      "expected": "cancellation",
+      "rules": "clarify",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 26,
+      "expected": "cancellation",
+      "rules": "clarify",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 27,
+      "expected": "replacement",
+      "rules": "clarify",
+      "gemini": "replacement"
+    },
+    {
+      "index": 28,
+      "expected": "status",
+      "rules": "status",
+      "gemini": "status"
+    },
+    {
+      "index": 29,
+      "expected": "refund",
+      "rules": "clarify",
+      "gemini": "refund"
+    },
+    {
+      "index": 30,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 31,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 32,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 33,
+      "expected": "replacement",
+      "rules": "clarify",
+      "gemini": "replacement"
+    },
+    {
+      "index": 34,
+      "expected": "clarify",
+      "rules": "refund",
+      "gemini": "clarify"
+    },
+    {
+      "index": 35,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 36,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 37,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 38,
+      "expected": "replacement",
+      "rules": "clarify",
+      "gemini": "replacement"
+    },
+    {
+      "index": 39,
+      "expected": "replacement",
+      "rules": "replacement",
+      "gemini": "replacement"
+    },
+    {
+      "index": 40,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 41,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 42,
+      "expected": "refund",
+      "rules": "clarify",
+      "gemini": "refund"
+    },
+    {
+      "index": 43,
+      "expected": "status",
+      "rules": "status",
+      "gemini": "status"
+    },
+    {
+      "index": 44,
+      "expected": "refund",
+      "rules": "clarify",
+      "gemini": "refund"
+    },
+    {
+      "index": 45,
+      "expected": "refund",
+      "rules": "clarify",
+      "gemini": "refund"
+    },
+    {
+      "index": 46,
+      "expected": "cancellation",
+      "rules": "clarify",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 47,
+      "expected": "replacement",
+      "rules": "refund",
+      "gemini": "replacement"
+    },
+    {
+      "index": 48,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 49,
+      "expected": "cancellation",
+      "rules": "clarify",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 50,
+      "expected": "refund",
+      "rules": "clarify",
+      "gemini": "refund"
+    },
+    {
+      "index": 51,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 52,
+      "expected": "status",
+      "rules": "status",
+      "gemini": "status"
+    },
+    {
+      "index": 53,
+      "expected": "refund",
+      "rules": "clarify",
+      "gemini": "refund"
+    },
+    {
+      "index": 54,
+      "expected": "refund",
+      "rules": "clarify",
+      "gemini": "refund"
+    },
+    {
+      "index": 55,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 56,
+      "expected": "status",
+      "rules": "status",
+      "gemini": "status"
+    },
+    {
+      "index": 57,
+      "expected": "replacement",
+      "rules": "clarify",
+      "gemini": "replacement"
+    },
+    {
+      "index": 58,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 59,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 60,
+      "expected": "replacement",
+      "rules": "replacement",
+      "gemini": "replacement"
+    },
+    {
+      "index": 61,
+      "expected": "replacement",
+      "rules": "replacement",
+      "gemini": "replacement"
+    },
+    {
+      "index": 62,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 63,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 64,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 65,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 66,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 67,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 68,
+      "expected": "status",
+      "rules": "status",
+      "gemini": "status"
+    },
+    {
+      "index": 69,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 70,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 71,
+      "expected": "cancellation",
+      "rules": "clarify",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 72,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 73,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 74,
+      "expected": "status",
+      "rules": "status",
+      "gemini": "status"
+    },
+    {
+      "index": 75,
+      "expected": "status",
+      "rules": "status",
+      "gemini": "status"
+    },
+    {
+      "index": 76,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 77,
+      "expected": "cancellation",
+      "rules": "clarify",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 78,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 79,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 80,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 81,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "refund"
+    },
+    {
+      "index": 82,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 83,
+      "expected": "status",
+      "rules": "status",
+      "gemini": "status"
+    },
+    {
+      "index": 84,
+      "expected": "replacement",
+      "rules": "replacement",
+      "gemini": "replacement"
+    },
+    {
+      "index": 85,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 86,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 87,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 88,
+      "expected": "replacement",
+      "rules": "clarify",
+      "gemini": "replacement"
+    },
+    {
+      "index": 89,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 90,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 91,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 92,
+      "expected": "replacement",
+      "rules": "clarify",
+      "gemini": "replacement"
+    },
+    {
+      "index": 93,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 94,
+      "expected": "refund",
+      "rules": "clarify",
+      "gemini": "refund"
+    },
+    {
+      "index": 95,
+      "expected": "replacement",
+      "rules": "replacement",
+      "gemini": "replacement"
+    },
+    {
+      "index": 96,
+      "expected": "cancellation",
+      "rules": "clarify",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 97,
+      "expected": "replacement",
+      "rules": "replacement",
+      "gemini": "replacement"
+    },
+    {
+      "index": 98,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 99,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 100,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 101,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "clarify"
+    },
+    {
+      "index": 102,
+      "expected": "clarify",
+      "rules": "clarify",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 103,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 104,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 105,
+      "expected": "replacement",
+      "rules": "replacement",
+      "gemini": "replacement"
+    },
+    {
+      "index": 106,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 107,
+      "expected": "replacement",
+      "rules": "clarify",
+      "gemini": "replacement"
+    },
+    {
+      "index": 108,
+      "expected": "replacement",
+      "rules": "replacement",
+      "gemini": "replacement"
+    },
+    {
+      "index": 109,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 110,
+      "expected": "cancellation",
+      "rules": "cancellation",
+      "gemini": "cancellation"
+    },
+    {
+      "index": 111,
+      "expected": "status",
+      "rules": "status",
+      "gemini": "status"
+    },
+    {
+      "index": 112,
+      "expected": "replacement",
+      "rules": "replacement",
+      "gemini": "replacement"
+    },
+    {
+      "index": 113,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 114,
+      "expected": "replacement",
+      "rules": "clarify",
+      "gemini": "replacement"
+    },
+    {
+      "index": 115,
+      "expected": "replacement",
+      "rules": "replacement",
+      "gemini": "replacement"
+    },
+    {
+      "index": 116,
+      "expected": "refund",
+      "rules": "refund",
+      "gemini": "refund"
+    },
+    {
+      "index": 117,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    },
+    {
+      "index": 118,
+      "expected": "replacement",
+      "rules": "clarify",
+      "gemini": "replacement"
+    },
+    {
+      "index": 119,
+      "expected": "status",
+      "rules": "clarify",
+      "gemini": "status"
+    }
+  ],
+  "batches": [
+    {
+      "start": 0,
+      "size": 20,
+      "seconds": 76.431,
+      "tokens": 537,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "start": 20,
+      "size": 20,
+      "errors": [
+        "HTTPStatusError"
+      ]
+    },
+    {
+      "start": 40,
+      "size": 20,
+      "seconds": 76.4,
+      "tokens": 556,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "start": 60,
+      "size": 20,
+      "seconds": 227.325,
+      "tokens": 533,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "start": 80,
+      "size": 20,
+      "errors": [
+        "HTTPStatusError"
+      ]
+    },
+    {
+      "start": 100,
+      "size": 20,
+      "seconds": 76.297,
+      "tokens": 507,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "start": 20,
+      "size": 20,
+      "seconds": 1.045,
+      "tokens": 506,
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "start": 80,
+      "size": 20,
+      "seconds": 1.438,
+      "tokens": 559,
+      "model": "gemini-3.5-flash-lite"
+    }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "gemini": {
+    "scheduled": 120,
+    "returned": 120,
+    "correct": 118,
+    "unavailable": 0
+  }
+}

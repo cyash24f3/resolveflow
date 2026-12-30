@@ -870,6 +870,41 @@
         "ORD-A71 went back to you. I want a refund, not an exchange.",
         "refund"
       ]
-    ]
+    ],
+    "replay": {
+      "predictions": [
+        "status",
+        "clarify",
+        "clarify",
+        "cancellation",
+        "clarify",
+        "clarify",
+        "replacement",
+        "clarify",
+        "refund",
+        "clarify",
+        "refund",
+        "clarify",
+        "replacement",
+        "clarify",
+        "cancellation",
+        "status",
+        "clarify",
+        "clarify",
+        "clarify",
+        "refund"
+      ],
+      "errors": [
+        2,
+        3,
+        6,
+        10,
+        12,
+        17,
+        19
+      ],
+      "correct": 13,
+      "scope": "Rules regression after improving explicit negation"
+    }
   }
 }

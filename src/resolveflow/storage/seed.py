@@ -1,6 +1,8 @@
 from datetime import timedelta
 from typing import Any
 
+from sqlalchemy.dialects.postgresql import insert
+
 from resolveflow.domain.common import canonical
 from resolveflow.storage.models import Customer, Order, Policy, now
 
@@ -44,7 +46,23 @@ POLICIES = [
 ]
 
 
+# Keep historical versions immutable. New fictional guest orders use the same
+# rules after 2026, without granting coverage to undated or private orders.
+GUEST_POLICY = {
+    "id": "POL-GUEST",
+    "title": "Guest sandbox policy · effective January 2027",
+    "effective_from": "2027-01-01T00:00:00+00:00",
+    "effective_until": "9999-12-31T00:00:00+00:00",
+    "rules": POLICIES[-1]["rules"],
+}
+
+
 def seed(session, workspace="demo"):
+    session.execute(
+        insert(Policy)
+        .values(**GUEST_POLICY, source_hash=canonical(GUEST_POLICY))
+        .on_conflict_do_nothing(index_elements=[Policy.id])
+    )
     if session.get(Customer, "C-100"):
         return
     session.add_all(

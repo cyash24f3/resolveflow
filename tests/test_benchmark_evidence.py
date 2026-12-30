@@ -104,12 +104,21 @@ def test_public_summary_matches_evidence_and_hosted_configuration():
     from resolveflow.settings import HOSTED_GEMINI
 
     public = json.loads(Path("src/resolveflow/web/benchmarks.json").read_text())
-    batch = report["holdout"]
+    batch = json.loads(Path("docs/evidence/routing-120.json").read_text())
     assert public["routing"] == {
         "model": HOSTED_GEMINI,
-        "correct": batch["systems"][HOSTED_GEMINI]["correct"],
-        "rules": batch["systems"]["baseline"]["correct"],
-        "count": batch["count"],
+        "correct": batch["gemini"]["correct"],
+        "rules": batch["rules"]["correct"],
+        "count": batch["gemini"]["scheduled"],
+    }
+    results = json.loads(Path("docs/evidence/workflows-30.json").read_text())["systems"]
+    live = results["provider"]["summary"]
+    assert public["investigations"] == {
+        "count": live["attempted"],
+        "correct": live["completed"],
+        "tools": live["tools_ok"],
+        "rules": results["baseline"]["summary"]["completed"],
+        "violations": live["policy_violations"],
     }
     rules_suite = json.loads(Path("docs/evidence/evaluation-v2.json").read_text())
     assert rules_suite["manifest"]["model"] is None

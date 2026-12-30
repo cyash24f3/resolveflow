@@ -99,3 +99,23 @@ def test_effective_date_and_frozen_clock(db, make_run, scope):
         order.purchased_at = "2028-01-01T00:00:00+00:00"
         with pytest.raises(DomainError):
             applicable_policy(s, order)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Don't refund ORD-1001. It arrived broken.",
+        "Where is ORD-1001?",
+        "Check the delivery status for ORD-1001. No changes.",
+    ],
+)
+def test_disallow_proposal_for_status_or_negated_request(message, db, scope, make_run):
+    factory, _, _ = db
+    make_run(message)
+    run_id, owner = claim(factory)
+    with pytest.raises(DomainError, match="Confirm the customer"):
+        ToolExecutor(factory, scope, run_id, owner).call(
+            "propose_resolution",
+            {"order_id": "ORD-1001", "action": "refund", "amount_minor": 400, "reason": "damage"},
+            "wrong-intent",
+        )

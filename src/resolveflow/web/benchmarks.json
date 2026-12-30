@@ -1,9 +1,9 @@
 {
   "routing": {
     "model": "gemini-3.5-flash-lite",
-    "correct": 18,
-    "rules": 12,
-    "count": 20
+    "count": 120,
+    "correct": 118,
+    "rules": 68
   },
   "workflow": {
     "task_completion": {
@@ -66,5 +66,12 @@
         "p95_ms": 2239.3
       }
     }
-  ]
+  ],
+  "investigations": {
+    "count": 30,
+    "correct": 28,
+    "rules": 21,
+    "tools": 27,
+    "violations": 0
+  }
 }

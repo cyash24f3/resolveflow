@@ -1,0 +1,482 @@
+[
+  [
+    "Send an identical item in place of the broken one from ORD-27572.",
+    "replacement"
+  ],
+  [
+    "Refund the postage for ORD-25636. I'll keep the item.",
+    "refund"
+  ],
+  [
+    "I ordered this in error. Kindly revoke ORD-36212.",
+    "cancellation"
+  ],
+  [
+    "Return the funds for ORD-58076 to my original account.",
+    "refund"
+  ],
+  [
+    "I want to back out of the purchase ORD-52495. Please close it before mailing.",
+    "cancellation"
+  ],
+  [
+    "I've changed my mind about ORD-25708. Please cancel it today.",
+    "cancellation"
+  ],
+  [
+    "Please cancel ORD-60168 unless it has already shipped.",
+    "cancellation"
+  ],
+  [
+    "ORD-44304 arrived with a missing switch. Please send a new unit.",
+    "replacement"
+  ],
+  [
+    "Cancel ORD-45189 please. To confirm, ORD-45189 is the one I mean.",
+    "cancellation"
+  ],
+  [
+    "When is ORD-46559 supposed to arrive at the pickup point?",
+    "status"
+  ],
+  [
+    "Don't give me a voucher, just cancel ORD-23972.",
+    "cancellation"
+  ],
+  [
+    "Don't change ORD-50179 yet. I'm still considering a refund.",
+    "clarify"
+  ],
+  [
+    "I have ORD-54665 and ORD-34645 open. Stop the duplicate before shipping.",
+    "clarify"
+  ],
+  [
+    "Return my money for the damaged package please.",
+    "clarify"
+  ],
+  [
+    "The promised date for ORD-45686 was last week. Reimburse the shipping fee only.",
+    "refund"
+  ],
+  [
+    "The item in ORD-33507 is faulty. Exchange it for the same model.",
+    "replacement"
+  ],
+  [
+    "I think it was ORD-37122 or ORD-54942. Has it arrived?",
+    "clarify"
+  ],
+  [
+    "Can we cancel ORD-49792 while it is still with the seller?",
+    "cancellation"
+  ],
+  [
+    "ORD-48433 still shows packing. Can you stop it leaving?",
+    "cancellation"
+  ],
+  [
+    "Has the warehouse sent ORD-42119 yet?",
+    "status"
+  ],
+  [
+    "My card was charged twice but I only want ORD-27748 cancelled for now.",
+    "cancellation"
+  ],
+  [
+    "Do not refund ORD-22347. Please send a working copy.",
+    "replacement"
+  ],
+  [
+    "Please cancel my purchase ORD-26838 and leave my account alone.",
+    "cancellation"
+  ],
+  [
+    "Can you tell me the ETA for ORD-30286?",
+    "status"
+  ],
+  [
+    "No exchange for ORD-41175. I need the cash back.",
+    "refund"
+  ],
+  [
+    "Do not ship ORD-56612. I am cancelling this purchase.",
+    "cancellation"
+  ],
+  [
+    "ORD-26610 needs to be cancelled immediately, wrong address.",
+    "cancellation"
+  ],
+  [
+    "ORD-29699 came damaged. I still want this model, please resend it.",
+    "replacement"
+  ],
+  [
+    "Please check the tracking on ORD-37465 and leave everything else alone.",
+    "status"
+  ],
+  [
+    "Can you credit back just the delivery charge for ORD-43390?",
+    "refund"
+  ],
+  [
+    "Please refund ORD-60391 instead of sending me another one.",
+    "refund"
+  ],
+  [
+    "Where is the package I ordered last night?",
+    "clarify"
+  ],
+  [
+    "ORD-41854 arrived broken and I need a full refund.",
+    "refund"
+  ],
+  [
+    "A refund won't help. Replace ORD-43510 as soon as you can.",
+    "replacement"
+  ],
+  [
+    "ORD-38769 cracked. Either send another unit or refund me, I can't decide.",
+    "clarify"
+  ],
+  [
+    "I'm undecided whether to cancel ORD-58535.",
+    "clarify"
+  ],
+  [
+    "What's happening with ORD-35642? Has it been dispatched?",
+    "status"
+  ],
+  [
+    "ORD-52679 is wrong. I'm unsure how I want this handled.",
+    "clarify"
+  ],
+  [
+    "Same lamp again please. The one from ORD-33322 arrived smashed.",
+    "replacement"
+  ],
+  [
+    "The wrong size came in ORD-33725. Can I exchange it?",
+    "replacement"
+  ],
+  [
+    "Maybe cancel ORD-35508 or just leave it. Let me think first.",
+    "clarify"
+  ],
+  [
+    "ORD-50723 is over a week late. I'd like a refund of the shipping cost.",
+    "refund"
+  ],
+  [
+    "I sent ORD-32858 back yesterday. Please reverse the payment.",
+    "refund"
+  ],
+  [
+    "I'm travelling tomorrow. Can I get a tracking update on ORD-56275?",
+    "status"
+  ],
+  [
+    "Send the payment for ORD-45464 back to me. No store credit.",
+    "refund"
+  ],
+  [
+    "The lamp for ORD-53880 is cracked. Please return the money to my card.",
+    "refund"
+  ],
+  [
+    "Please stop fulfillment on ORD-28237, I bought the wrong size.",
+    "cancellation"
+  ],
+  [
+    "ORD-27360 doesn't turn on. Could I get another instead of my money back?",
+    "replacement"
+  ],
+  [
+    "ORD-43494 has a scratch. I haven't decided between a refund and an exchange.",
+    "clarify"
+  ],
+  [
+    "Kindly withdraw my order ORD-33888 before dispatch.",
+    "cancellation"
+  ],
+  [
+    "Can you put the price of ORD-53659 back on my debit card?",
+    "refund"
+  ],
+  [
+    "Cancel the whole of ORD-34852. I will reorder next month.",
+    "cancellation"
+  ],
+  [
+    "No replacement needed for ORD-33714. Just check the status.",
+    "status"
+  ],
+  [
+    "ORD-58463 came in pieces. I want the purchase amount credited back.",
+    "refund"
+  ],
+  [
+    "Please reimburse me for ORD-45069, I already returned it.",
+    "refund"
+  ],
+  [
+    "ORD-52849 is damaged. Please explain what help is available.",
+    "clarify"
+  ],
+  [
+    "I can't see the latest tracking scan for ORD-45723, can you look?",
+    "status"
+  ],
+  [
+    "The parcel for ORD-29268 contained the wrong book. Send the right one this time.",
+    "replacement"
+  ],
+  [
+    "The courier page is blank for ORD-42040. Could you look up the parcel's location?",
+    "status"
+  ],
+  [
+    "My two orders ORD-54250 and ORD-32102 arrived together. Replace the damaged one.",
+    "clarify"
+  ],
+  [
+    "ORD-49649 has a broken cable. Ship a replacement to the same address.",
+    "replacement"
+  ],
+  [
+    "My order ORD-51306 has a broken base. A replacement would be ideal.",
+    "replacement"
+  ],
+  [
+    "I bought a broken lamp. Please send a new one, I lost the order number.",
+    "clarify"
+  ],
+  [
+    "I have kept the damaged item from ORD-39295 for inspection. Please issue a refund.",
+    "refund"
+  ],
+  [
+    "Refund ORD-39592 to the original payment method, please.",
+    "refund"
+  ],
+  [
+    "ORD-27221 was an accidental click. Can you cancel that purchase?",
+    "cancellation"
+  ],
+  [
+    "I'd like a refund for ORD-39970 even though the parcel arrived.",
+    "refund"
+  ],
+  [
+    "ORD-57279 didn't arrive today. When should I expect it?",
+    "status"
+  ],
+  [
+    "I only want to know where ORD-25674 was last scanned.",
+    "status"
+  ],
+  [
+    "I paid twice for ORD-27716. Please refund one of those charges.",
+    "refund"
+  ],
+  [
+    "Can you check my parcel's tracking? I only remember the postcode.",
+    "clarify"
+  ],
+  [
+    "Please call off ORD-34596, my landlord already fitted one.",
+    "cancellation"
+  ],
+  [
+    "I need an exchange for one of these, ORD-36057 or ORD-40188. I'll check which.",
+    "clarify"
+  ],
+  [
+    "ORD-58358 has a loose switch. Can someone help me choose what to do?",
+    "clarify"
+  ],
+  [
+    "Any update on ORD-60112 since Monday?",
+    "status"
+  ],
+  [
+    "I don't want a refund on ORD-56020, where is it?",
+    "status"
+  ],
+  [
+    "How far away is the driver with ORD-24390?",
+    "status"
+  ],
+  [
+    "I got the colour wrong on ORD-28113, please void the order.",
+    "cancellation"
+  ],
+  [
+    "ORD-53924 was due at noon. Did the courier pick it up?",
+    "status"
+  ],
+  [
+    "Do not cancel ORD-37774, just let me know the delivery date.",
+    "status"
+  ],
+  [
+    "An item from either ORD-27006 or ORD-50939 is missing. Can I get a refund?",
+    "clarify"
+  ],
+  [
+    "Please refund the shipping cost. I didn't keep the confirmation.",
+    "clarify"
+  ],
+  [
+    "Can you see a delivery confirmation for ORD-60311?",
+    "status"
+  ],
+  [
+    "Where is ORD-54253 at the moment?",
+    "status"
+  ],
+  [
+    "Is there a way to replace the faulty lamp I received under ORD-41080?",
+    "replacement"
+  ],
+  [
+    "Can you confirm whether ORD-39208 reached my building?",
+    "status"
+  ],
+  [
+    "ORD-56098 looks odd. What options do I have?",
+    "clarify"
+  ],
+  [
+    "The courier lost ORD-31180. Refund the entire amount please.",
+    "refund"
+  ],
+  [
+    "The mug in ORD-44595 is chipped, please send me another.",
+    "replacement"
+  ],
+  [
+    "Has ORD-21618 been delivered or is it still in transit?",
+    "status"
+  ],
+  [
+    "Do you recommend a replacement or a refund for ORD-50411? I haven't chosen.",
+    "clarify"
+  ],
+  [
+    "I have a problem with ORD-56115. I'll send more details later.",
+    "clarify"
+  ],
+  [
+    "Can I swap ORD-50617 for another of the same size?",
+    "replacement"
+  ],
+  [
+    "Don't exchange anything. Just cancel ORD-46539.",
+    "cancellation"
+  ],
+  [
+    "Do not replace the item from ORD-40828, I want the charge reversed.",
+    "refund"
+  ],
+  [
+    "I want an exchange on ORD-29752. Same colour please.",
+    "replacement"
+  ],
+  [
+    "ORD-41317 was meant for someone else. Can you drop the order altogether?",
+    "cancellation"
+  ],
+  [
+    "My order ORD-23111 is damaged. Can you arrange a replacement?",
+    "replacement"
+  ],
+  [
+    "I don't want another unit. Please refund ORD-31414.",
+    "refund"
+  ],
+  [
+    "Cancel ORD-24598 before it ships. My sister placed another order.",
+    "cancellation"
+  ],
+  [
+    "I haven't chosen a remedy for ORD-43213. It is faulty.",
+    "clarify"
+  ],
+  [
+    "Please replace the blue lamp. I have several orders but no numbers here.",
+    "clarify"
+  ],
+  [
+    "Cancel my last purchase. I can't find the receipt.",
+    "clarify"
+  ],
+  [
+    "The item in ORD-31901 is defective. Could you give me my money back?",
+    "refund"
+  ],
+  [
+    "Before anyone packs ORD-28193, cancel it for me.",
+    "cancellation"
+  ],
+  [
+    "Please replace ORD-41722, I don't want a credit.",
+    "replacement"
+  ],
+  [
+    "The delivery window passed for ORD-36158. Is it still on the way?",
+    "status"
+  ],
+  [
+    "The lid won't close on ORD-28092. Can you ship another one?",
+    "replacement"
+  ],
+  [
+    "Please replace the cracked shade from ORD-23817.",
+    "replacement"
+  ],
+  [
+    "I won't be at this address anymore. Cancel ORD-31975.",
+    "cancellation"
+  ],
+  [
+    "No need to replace the item. Cancel my order ORD-40739 instead.",
+    "cancellation"
+  ],
+  [
+    "All I want is the shipment status of ORD-42266.",
+    "status"
+  ],
+  [
+    "I'd like to exchange the cracked bowl from ORD-52466 for a new one.",
+    "replacement"
+  ],
+  [
+    "ORD-49267 is unusable. Can I have a refund please?",
+    "refund"
+  ],
+  [
+    "Could you swap the broken lamp in ORD-58048 for a working one?",
+    "replacement"
+  ],
+  [
+    "Please replace the damaged part of ORD-38817 only.",
+    "replacement"
+  ],
+  [
+    "I'd prefer my money back on ORD-50401, no replacement.",
+    "refund"
+  ],
+  [
+    "Is ORD-35852 out for delivery yet?",
+    "status"
+  ],
+  [
+    "The handle on ORD-50530 snapped on arrival. I would like a fresh unit.",
+    "replacement"
+  ],
+  [
+    "Did somebody sign for ORD-27887 this afternoon?",
+    "status"
+  ]
+]
