@@ -89,3 +89,16 @@ def test_automatic_tracking_has_no_fake_model_turn(make_run, work):
     run = work(Status())
     assert run.status == "completed" and run.state["model_calls"] == 2
     assert [x["tool"] for x in run.state["observations"]] == ["get_order", "get_tracking"]
+
+
+@pytest.mark.parametrize(
+    "message, expected",
+    [
+        ("I'm not asking for a refund for ORD-42. Where is it?", "status"),
+        ("I don't want my money back on ORD-42, replace it", "replacement"),
+        ("Maybe cancel ORD-42. Let me think.", "clarify"),
+        ("Has it been delivered yet? ORD-42", "status"),
+    ],
+)
+def test_negation_and_indecision(message, expected):
+    assert rules(message) == expected

@@ -1,0 +1,22 @@
+[
+  ["ORD-A51 was posted last week. What does the tracking say now?", "status"],
+  ["Please reverse the charge on ORD-A52. I sent the boots back yesterday.", "refund"],
+  ["The hinge on ORD-A53 snapped. A new one of the same kind would be great.", "replacement"],
+  ["I put in ORD-A54 by accident. Cancel the order please.", "cancellation"],
+  ["I'm thinking about returning ORD-A55 but I have not made up my mind.", "clarify"],
+  ["Can you tell me whether ORD-A56 is still in transit?", "status"],
+  ["Please replace the torn jacket from ORD-A57, same size.", "replacement"],
+  ["ORD-A58 and ORD-A59 are mine. Please cancel the duplicate.", "clarify"],
+  ["Can you refund just the delivery cost for ORD-A60?", "refund"],
+  ["ORD-A61 hasn't gone out. Please void it before the courier collects it.", "cancellation"],
+  ["No exchange thanks, put the money back on my card for ORD-A62.", "refund"],
+  ["Any news on the arrival date of ORD-A63?", "status"],
+  ["The wrong colour came in ORD-A64. Exchange it for blue, please.", "replacement"],
+  ["ORD-A65 is stuck. What can I do about it?", "clarify"],
+  ["Please cancel ORD-A66, I do not need a replacement.", "cancellation"],
+  ["I need an update on ORD-A67. Don't issue a refund.", "status"],
+  ["Please send a fresh copy of the book. Pages are missing from ORD-A68.", "replacement"],
+  ["The glass is shattered. Please refund it to my account.", "clarify"],
+  ["Stop ORD-A70 altogether. I ordered from another shop instead.", "cancellation"],
+  ["ORD-A71 went back to you. I want a refund, not an exchange.", "refund"]
+]

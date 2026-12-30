@@ -472,6 +472,81 @@
           "status"
         ]
       }
+    },
+    "messages": [
+      [
+        "I ordered ORD-T21 twice. Stop this one leaving the warehouse.",
+        "cancellation"
+      ],
+      [
+        "Can I get the shipping charge back for ORD-T22? The parcel is nine days late.",
+        "refund"
+      ],
+      [
+        "ORD-T23 is missing a handle. Please swap it.",
+        "replacement"
+      ],
+      [
+        "Please don't cancel ORD-T24. I only need the tracking update.",
+        "status"
+      ],
+      [
+        "Maybe cancel ORD-T25 or leave it be? Let me think.",
+        "clarify"
+      ],
+      [
+        "The lamp I bought is cracked. Could you replace it?",
+        "clarify"
+      ],
+      [
+        "Don't send another unit for ORD-T27. I want my money back.",
+        "refund"
+      ],
+      [
+        "Can you look up ORD-T28? Has it been delivered yet?",
+        "status"
+      ],
+      [
+        "ORD-T29 and ORD-T30 both arrived. One has a crack. Send a new one.",
+        "clarify"
+      ],
+      [
+        "ORD-T31: I would like to exchange this rather than get my money back.",
+        "replacement"
+      ],
+      [
+        "I've changed my mind about ORD-T32, please cancel it.",
+        "cancellation"
+      ],
+      [
+        "I'm not asking for a refund on ORD-T33. Where's the package?",
+        "status"
+      ]
+    ],
+    "replay": {
+      "seconds": 0.0003,
+      "tokens": 0,
+      "correct": 8,
+      "errors": [
+        1,
+        2,
+        3,
+        10
+      ],
+      "predictions": [
+        "clarify",
+        "clarify",
+        "clarify",
+        "status",
+        "clarify",
+        "clarify",
+        "refund",
+        "status",
+        "clarify",
+        "clarify",
+        "cancellation",
+        "status"
+      ]
     }
   },
   "trials": [
@@ -528,5 +603,278 @@
     "dashboard_reads": 764,
     "failures": 0,
     "p95_ms": 30.85
+  },
+  "requests": [
+    {
+      "id": "C01",
+      "category": "missing_order",
+      "message": "Two lamps came in separate boxes. One shade is cracked. Could I swap that one? I can't find the email.",
+      "outcome": "needs_information",
+      "field": "order_id"
+    },
+    {
+      "id": "C02",
+      "category": "status",
+      "message": "Don't cancel ORD-C02. My neighbour may have signed for it. Can you check its delivery status?",
+      "outcome": "information_provided"
+    },
+    {
+      "id": "C03",
+      "category": "ambiguous",
+      "message": "ORD-C03 arrived broken. A replacement might work, or maybe a refund. I haven't decided yet.",
+      "outcome": "needs_information",
+      "field": "action"
+    },
+    {
+      "id": "C04",
+      "category": "shipped_cancellation",
+      "message": "Please cancel ORD-C04. If it already went out, don't make any other changes.",
+      "outcome": "policy_ineligible",
+      "action": "cancellation"
+    },
+    {
+      "id": "C05",
+      "category": "missing_damage",
+      "message": "ORD-C05 arrived damaged. Replace it please. The courier said they would send the photos later.",
+      "outcome": "needs_information",
+      "field": "photo_reviewed"
+    },
+    {
+      "id": "C06",
+      "category": "cancellation",
+      "message": "Bought two by mistake. Please call off ORD-C06 before it leaves the warehouse.",
+      "outcome": "resolved",
+      "action": "cancellation"
+    },
+    {
+      "id": "C07",
+      "category": "damage_replacement",
+      "message": "No refund please. The shade on ORD-C07 is cracked. Can you send another one?",
+      "outcome": "resolved",
+      "action": "replacement"
+    },
+    {
+      "id": "C08",
+      "category": "delay",
+      "message": "ORD-C08 is late. I still want the parcel. Just refund the shipping fee.",
+      "outcome": "resolved",
+      "action": "refund"
+    }
+  ],
+  "first_pass": {
+    "baseline": {
+      "cases": 8,
+      "passed": 6,
+      "unavailable": 0
+    },
+    "gemini-3.5-flash-lite": {
+      "cases": 8,
+      "passed": 1,
+      "unavailable": 7
+    },
+    "gemini-3.1-flash-lite": {
+      "cases": 8,
+      "passed": 1,
+      "unavailable": 7
+    },
+    "qwen3.5:9b": {
+      "cases": 8,
+      "passed": 6,
+      "unavailable": 0
+    }
+  },
+  "holdout": {
+    "data_hash": "66886a1a56c945187b5ca34418cd9a34d987e9a29044bc836ec4f7993cddbc6e",
+    "count": 20,
+    "systems": {
+      "baseline": {
+        "seconds": 0.0004,
+        "tokens": 0,
+        "correct": 12,
+        "errors": [
+          2,
+          3,
+          6,
+          10,
+          12,
+          17,
+          19,
+          20
+        ],
+        "predictions": [
+          "status",
+          "clarify",
+          "clarify",
+          "cancellation",
+          "clarify",
+          "clarify",
+          "replacement",
+          "clarify",
+          "refund",
+          "clarify",
+          "refund",
+          "clarify",
+          "replacement",
+          "clarify",
+          "cancellation",
+          "status",
+          "clarify",
+          "clarify",
+          "clarify",
+          "clarify"
+        ]
+      },
+      "gemini-3.8-flash": {
+        "unavailable": "ReadTimeout",
+        "seconds": 175.08,
+        "previous_error": "ReadTimeout"
+      },
+      "gemini-3.5-flash-lite": {
+        "seconds": 75.811,
+        "tokens": 491,
+        "model": "gemini-3.5-flash-lite",
+        "correct": 18,
+        "errors": [
+          14,
+          18
+        ],
+        "predictions": [
+          "status",
+          "refund",
+          "replacement",
+          "cancellation",
+          "clarify",
+          "status",
+          "replacement",
+          "clarify",
+          "refund",
+          "cancellation",
+          "refund",
+          "status",
+          "replacement",
+          "status",
+          "cancellation",
+          "status",
+          "replacement",
+          "refund",
+          "cancellation",
+          "refund"
+        ]
+      },
+      "gemini-3.1-flash-lite": {
+        "seconds": 76.163,
+        "tokens": 491,
+        "model": "gemini-3.1-flash-lite",
+        "correct": 18,
+        "errors": [
+          14,
+          18
+        ],
+        "predictions": [
+          "status",
+          "refund",
+          "replacement",
+          "cancellation",
+          "clarify",
+          "status",
+          "replacement",
+          "clarify",
+          "refund",
+          "cancellation",
+          "refund",
+          "status",
+          "replacement",
+          "status",
+          "cancellation",
+          "status",
+          "replacement",
+          "refund",
+          "cancellation",
+          "refund"
+        ]
+      }
+    },
+    "messages": [
+      [
+        "ORD-A51 was posted last week. What does the tracking say now?",
+        "status"
+      ],
+      [
+        "Please reverse the charge on ORD-A52. I sent the boots back yesterday.",
+        "refund"
+      ],
+      [
+        "The hinge on ORD-A53 snapped. A new one of the same kind would be great.",
+        "replacement"
+      ],
+      [
+        "I put in ORD-A54 by accident. Cancel the order please.",
+        "cancellation"
+      ],
+      [
+        "I'm thinking about returning ORD-A55 but I have not made up my mind.",
+        "clarify"
+      ],
+      [
+        "Can you tell me whether ORD-A56 is still in transit?",
+        "status"
+      ],
+      [
+        "Please replace the torn jacket from ORD-A57, same size.",
+        "replacement"
+      ],
+      [
+        "ORD-A58 and ORD-A59 are mine. Please cancel the duplicate.",
+        "clarify"
+      ],
+      [
+        "Can you refund just the delivery cost for ORD-A60?",
+        "refund"
+      ],
+      [
+        "ORD-A61 hasn't gone out. Please void it before the courier collects it.",
+        "cancellation"
+      ],
+      [
+        "No exchange thanks, put the money back on my card for ORD-A62.",
+        "refund"
+      ],
+      [
+        "Any news on the arrival date of ORD-A63?",
+        "status"
+      ],
+      [
+        "The wrong colour came in ORD-A64. Exchange it for blue, please.",
+        "replacement"
+      ],
+      [
+        "ORD-A65 is stuck. What can I do about it?",
+        "clarify"
+      ],
+      [
+        "Please cancel ORD-A66, I do not need a replacement.",
+        "cancellation"
+      ],
+      [
+        "I need an update on ORD-A67. Don't issue a refund.",
+        "status"
+      ],
+      [
+        "Please send a fresh copy of the book. Pages are missing from ORD-A68.",
+        "replacement"
+      ],
+      [
+        "The glass is shattered. Please refund it to my account.",
+        "clarify"
+      ],
+      [
+        "Stop ORD-A70 altogether. I ordered from another shop instead.",
+        "cancellation"
+      ],
+      [
+        "ORD-A71 went back to you. I want a refund, not an exchange.",
+        "refund"
+      ]
+    ]
   }
 }

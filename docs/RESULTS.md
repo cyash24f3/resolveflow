@@ -2,11 +2,25 @@
 
 [Case results](../src/resolveflow/web/benchmarks.json) · [First attempt](evidence/first-pass.json) · [Queue profile](evidence/workload.json)
 
-## Where the model helps
+## Routing on new messages
 
-Each Gemini model received the same [12 messages](../data/sample/routing.json) in one JSON batch without the labels. The baseline used the application's intent rules. Gemini 3.5 Flash Lite and 3.1 Flash Lite each chose 11 of 12 routes correctly. Rules matched 5 of 12. Both models wanted to replace a lamp without an order ID. The server now requests that ID before any lookup.
+[Compare individual decisions](https://resolveflow-wojr.onrender.com/#benchmarks) · [20 labeled messages](../data/sample/routing-holdout.json)
 
-These are synthetic cases with author-defined labels. This measures routing only. A batch took 1.37 s for one model and 151.84 s for the other, including network waits. One observation cannot establish typical latency.
+Four messages per intent cover status, cancellation, refund, replacement and clarification. Each model saw the same ordered batch without labels. The inputs were written after revising the rules, before this run.
+
+| System | Correct | Cases fixed vs rules | New errors vs rules |
+|---|---:|---:|---:|
+| Rules | 12/20 | — | — |
+| Gemini 3.5 Flash Lite | 18/20 | 8 | 2 |
+| Gemini 3.1 Flash Lite | 18/20 | 8 | 2 |
+
+Both Flash Lite versions returned identical predictions. They recognized paraphrases like “void it” but inferred a status request from an open-ended question and chose a refund with no order ID. The open-ended label is debatable. The application requires an ID independently of routing.
+
+Batch times were 75.81 s and 76.16 s including network waits. Gemini 3.8 Flash timed out on the first batch. One identical retry also timed out and produced no score. Timings reflect one run per batch and do not support ranking speed. All labels are synthetic and author-defined.
+
+## Development set
+
+Both Flash Lite versions initially matched 11 of [12 messages](../data/sample/routing.json). Rules went from 5/12 to 8/12 after changes to negation, uncertainty and delivery questions. This set was used for development and is scored separately.
 
 ## Full investigations
 
@@ -44,6 +58,7 @@ docker run --rm -i grafana/k6:1.2.3 run --quiet - < scripts/read_load.js
 Live commands send fictional messages and may consume provider quota. Configure the selected provider in the server environment. The routing probe requires a Google AI Studio key and the Google OpenAI-compatible base URL. The workflow comparison disables model fallback. Pass `--rates rates.json` to the challenge with a JSON map of each model to its input and output USD rates per million tokens. Unknown cost stays null. No actual invoice is inferred.
 
 ```sh
+uv run python -m resolveflow.evaluation.routing --split holdout --allow-live --retry-unavailable --models gemini-3.8-flash gemini-3.5-flash-lite gemini-3.1-flash-lite
 uv run python -m resolveflow.evaluation.routing --allow-live --models gemini-3.5-flash-lite gemini-3.1-flash-lite
 uv run python -m resolveflow.evaluation.challenge --allow-live --models gemini-3.5-flash-lite gemini-3.1-flash-lite
 ```

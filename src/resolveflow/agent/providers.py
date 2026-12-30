@@ -313,7 +313,7 @@ def action_choices(run):
     # Conservative rules are a transparent baseline, never an implicit business
     # decision for an unsupported request. Negated actions are removed first.
     text = re.sub(
-        r"\b(?:do\s+not|don't|dont|not|never|no)\s+(?:want\s+|need\s+|issue\s+|a\s+|any\s+|to\s+)*(?:cancel(?:lation)?|refund|replac(?:e(?:ment)?|ing))(?:\s+it)?",
+        r"\b(?:do\s+not|don't|dont|not|never|no)\s+(?:want\s+|need\s+|issue\s+|asking\s+for\s+|a\s+|any\s+|to\s+|my\s+)*(?:cancel(?:lation)?|refund|money back|exchange|replac(?:e(?:ment)?|ing))\b",
         "",
         text,
     )
@@ -331,12 +331,27 @@ def requested_action(run):
     return matches[0] if len(matches) == 1 else None
 
 
+def asks_for_status(message):
+    return bool(
+        re.search(
+            r"\b(?:status|tracking|update|where|has it been delivered|was it delivered)\b",
+            message,
+            re.I,
+        )
+    )
+
+
 def required_clarification(run):
     """Require a specific order and never let a model choose between remedies."""
     mentioned = set(re.findall(r"\bORD-[A-Z0-9]+\b", run.request.upper()))
     if not run.facts.get("order_id") and len(mentioned) != 1:
         return "order_id", "Which assigned customer's order should I investigate?"
-    if len(action_choices(run)) > 1:
+    choices = action_choices(run)
+    undecided = re.search(
+        r"\b(?:maybe|might|undecided|not sure|haven't decided|let me think|hold off)\b",
+        run.request.lower().replace("’", "'"),
+    )
+    if len(choices) > 1 or (choices and undecided and not run.facts.get("action")):
         return "action", "Which single resolution would you like for this order?"
     return None
 
@@ -406,7 +421,7 @@ class Baseline:
                 return tool(name, {"order_id": order_id})
         action = requested_action(run)
         if not action:
-            if re.search(r"\b(?:status|tracking|update|where)\b", run.request, re.I):
+            if asks_for_status(run.request):
                 return {
                     "final": {
                         "outcome": "information_provided",

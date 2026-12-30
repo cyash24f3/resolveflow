@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import httpx
 
-from resolveflow.agent.providers import requested_action, required_clarification
+from resolveflow.agent.providers import asks_for_status, requested_action, required_clarification
 from resolveflow.domain.common import canonical
 from resolveflow.settings import get_settings
 
@@ -20,9 +20,7 @@ def rules(message):
     run = SimpleNamespace(request=message, facts={})
     if required_clarification(run):
         return "clarify"
-    return requested_action(run) or (
-        "status" if re.search(r"\b(status|tracking|update|where)\b", message, re.I) else "clarify"
-    )
+    return requested_action(run) or ("status" if asks_for_status(message) else "clarify")
 
 
 def predict(model, messages):
@@ -85,15 +83,30 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--allow-live", action="store_true")
     p.add_argument("--models", nargs="+", default=[])
+    p.add_argument("--split", choices=["development", "holdout"], default="development")
+    p.add_argument(
+        "--retry-unavailable",
+        action="store_true",
+        help="Retry a transport timeout once and record both attempts",
+    )
     args = p.parse_args()
     if args.models and (not args.allow_live or len(args.models) > 3):
         p.error("Use --allow-live and up to three Gemini models")
-    cases = json.loads(Path("data/sample/routing.json").read_text())
+    filename = "routing-holdout.json" if args.split == "holdout" else "routing.json"
+    cases = json.loads((Path("data/sample") / filename).read_text())
     results: dict = {}
     Path("outputs").mkdir(exist_ok=True)
     for model in ["baseline", *args.models]:
+        attempts = {}
+        messages = [m for m, _ in cases]
         try:
-            preds, meta = predict(model, [m for m, _ in cases])
+            try:
+                preds, meta = predict(model, messages)
+            except httpx.TimeoutException as exc:
+                if not args.retry_unavailable:
+                    raise
+                attempts["previous_error"] = type(exc).__name__
+                preds, meta = predict(model, messages)
             failed = [
                 i
                 for i, ((_, label), result) in enumerate(zip(cases, preds, strict=True), 1)
@@ -101,14 +114,15 @@ def main():
             ]
             results[model] = {
                 **meta,
+                **attempts,
                 "correct": len(cases) - len(failed),
                 "errors": failed,
                 "predictions": preds,
             }
         except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
-            results[model] = {"unavailable": type(exc).__name__}
+            results[model] = {"unavailable": type(exc).__name__, **attempts}
         print(model, results[model], flush=True)
-        Path("outputs/routing.json").write_text(
+        (Path("outputs") / filename).write_text(
             json.dumps(
                 {"data_hash": canonical(cases), "count": len(cases), "systems": results}, indent=2
             )

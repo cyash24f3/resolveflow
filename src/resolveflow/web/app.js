@@ -55,7 +55,11 @@ async function api(path, options = {}) {
       ...options.headers,
     },
   });
-  const data = await response.json().catch(()=>{throw new Error("The service did not respond. Please retry the same request.")});
+  const data = await response.json().catch(() => {
+    throw new Error(
+      "The service did not respond. Please retry the same request.",
+    );
+  });
   if (!response.ok) {
     const error = new Error(data.error?.message || "Service unavailable");
     error.status = response.status;
@@ -222,40 +226,125 @@ function orderCard() {
  <p>Load a request or write your own with one of these order IDs.</p>
  ${orders.map((o) => `<button class="order" data-order="${e(o.id)}"><span><strong>${e(o.product)}</strong><small>${e(o.id)}</small></span><span>${o.cancelled ? "Cancelled" : o.delivered_at ? "Delivered" : o.shipped ? "In transit" : "Not shipped"} ↗</span></button>`).join("")}</div>`;
 }
+const systemName = (id) =>
+  e({ baseline: "Rules", "qwen3.5:9b": "Qwen 3.5 9B · local" }[id] || id);
+function matchMark(correct, label) {
+  return `<span class="grade ${correct ? "right" : "wrong"}">${correct ? "✓" : "×"} ${e(words(label))}</span>`;
+}
+function routingResults(batch, development = false) {
+  const systems = Object.entries(batch.systems);
+  const rules = batch.systems.baseline;
+  const scores = systems
+    .map(([model, result]) => {
+      const label = systemName(model);
+      const attempts = result.previous_error ? " · retry after timeout" : "";
+      if (result.unavailable)
+        return `<div class="route-score"><div><b>${label}</b><small>${result.previous_error ? "Timed out twice" : e(result.unavailable)}</small></div><strong>—</strong></div>`;
+      const wins = rules.errors.filter(
+        (i) => !result.errors.includes(i),
+      ).length;
+      const losses = result.errors.filter(
+        (i) => !rules.errors.includes(i),
+      ).length;
+      const score = result.correct;
+
+      return `<div class="route-score"><div><b>${label}</b><small>${model === "baseline" ? "Reference" : wins + " wins · " + losses + " losses"} · ${result.seconds}s batch${attempts}</small></div>
+      <meter min="0" max="${batch.count}" value="${score}" aria-label="${label} correct routes"></meter>
+      <strong>${score}/${batch.count}</strong></div>`;
+    })
+    .join("");
+  function cases(missesOnly) {
+    return batch.messages
+      .map(([message, expected], i) => {
+        const miss = systems.some(([, r]) => r.errors?.includes(i + 1));
+        if (miss !== missesOnly) return "";
+        return `<article class="comparison"><b>${i + 1}. ${e(message)}</b>
+      <p>Expected · ${e(expected)}</p>
+      ${systems.map(([model, r]) => `<div>${systemName(model)} ${r.unavailable ? "Unavailable" : matchMark(r.predictions[i] === expected, r.predictions[i])}</div>`).join("")}</article>`;
+      })
+      .join("");
+  }
+  return (
+    scores +
+    `<p class="muted">Each model earns a win when it corrects a rules error and a loss when it misses a route rules got right. Other cases are ties.</p>` +
+    (development
+      ? `<p class="muted">After fixing indecision, negation and delivery questions, rules matched ${batch.replay.correct}/${batch.count} on this same set. This is a development replay.</p>`
+      : "") +
+    [true, false]
+      .map((miss) => {
+        const content = cases(miss);
+        return content
+          ? `<details><summary>${miss ? "Review misses" : "Review correct routes"}</summary>${content}</details>`
+          : "";
+      })
+      .join("")
+  );
+}
 function results() {
   const data = config.results;
-  if (!data) return "<p>Benchmark report unavailable.</p>";
+  if (!data?.holdout)
+    return "<p>Benchmark report unavailable. Refresh to retry.</p>";
+  const systems = Object.entries(data.systems);
+  const http = data.http;
   return (
     title(
-      "TEST RESULTS",
+      "RECORDED TESTS",
       "Benchmarks",
-      "Recorded tests on fictional requests. Timings include provider waits.",
+      "Synthetic orders · author-defined answers · no customer data",
     ) +
-    `<section class="panel"><div class="panel-head"><h3>Workflow replay</h3><small>Synthetic cases</small></div><div class="table-wrap"><table><thead><tr><th>System</th><th>Completed</th><th>Tool checks</th><th>Median</th><th>Unavailable</th></tr></thead><tbody>${Object.entries(
-      data.systems,
+    `<section class="panel"><div class="panel-head"><h3>01 &nbsp; Intent routing</h3><small>20 fresh messages</small></div>
+  <div class="panel-body"><p>Which action did the customer ask for?</p>
+  <p class="muted">Four messages per intent. Each model saw one batch without the answers. Times cover the full batch, including network waits. No tools ran.</p>
+  ${routingResults(data.holdout)}
+  <details><summary>Earlier development set · ${data.routing.count} messages</summary>
+  <p class="bench-note">Both Flash Lite versions missed the same absent order ID. The application asks for an ID before lookup.</p>
+  ${routingResults(data.routing, true)}</details></div></section>
+  <section class="panel"><div class="panel-head"><h3>02 &nbsp; Case resolution</h3><small>8 regression cases</small></div>
+  <div class="panel-body"><p>Did the system reach the right decision and leave the correct ledger entry?</p>
+  <p class="muted">A correct clarification or refusal counts as a pass. Tool checks separately cover required calls, order IDs, actions and errors. A simulated supervisor reviews proposals.</p>
+  <div class="bench-pair">${systems
+    .map(([name, m]) => {
+      const calls = m.rows.filter((r) => r.model_calls);
+      return `<div><b>${systemName(name)}</b><strong>${m.completed}/${m.cases} passed</strong>
+    <span>${m.tool_contract_passes}/${m.cases} tool checks</span>
+    <span>${m.policy_violations} policy violations</span><span>${m.median_seconds}s median</span>
+    <small>${calls.length ? calls.length + " model-assisted · " + (m.cases - calls.length) + " intake only" : "No model calls"}</small></div>`;
+    })
+    .join("")}</div>
+  <p class="bench-note">Qwen handled “call off” and “send another one”. Rules asked for clarification on both. These cases informed the fixes.</p>
+  <details><summary>Compare decisions and tool checks</summary>
+  ${data.requests
+    .map(
+      (
+        c,
+        i,
+      ) => `<article class="comparison"><b>${e(c.id)} · ${e(c.message)}</b><p>Expected · ${e(words(c.outcome))} ${e(c.action || c.field || "")}</p>
+  ${systems
+    .map(([name, m]) => {
+      const r = m.rows[i];
+      return `<div>${systemName(name)} ${matchMark(r.completed, r.outcome)}</div>
+    <small>${r.model_calls} model calls · ${r.seconds}s · ${r.effects} ledger entries · ${r.tools_ok ? "tools passed" : "tool checks failed"}</small>
+    ${r.missing_tools.length ? `<small>Missing · ${e(r.missing_tools.join(", "))}</small>` : ""}
+    ${r.unexpected_tools.length ? `<small>Unexpected · ${e(r.unexpected_tools.join(", "))}</small>` : ""}
+    ${r.errors.length ? `<small>Errors · ${e(r.errors.join(", "))}</small>` : ""}`;
+    })
+    .join("")}</article>`,
     )
-      .map(
-        ([name, m]) =>
-          `<tr><td>${e(name)}</td><td>${m.completed}/${m.cases}</td><td>${m.tool_contract_passes}/${m.cases}</td><td>${m.median_seconds}s</td><td>${m.rows.filter((r) => r.outcome === "provider_unavailable").length}</td></tr>`,
-      )
-      .join("")}</tbody></table></div>
- <div class="panel-body"><p class="muted">Eight synthetic cases with simulated approval. The server handles missing order numbers and ambiguous actions, then checks tracking. Results include these steps.</p>
- ${Object.entries(data.systems)
-   .map(
-     ([name, m]) =>
-       `<details><summary>${e(name)} · case breakdown</summary>${m.rows.map((r) => `<div class="case-result"><b>${e(r.id)}</b><span>${e(words(r.expected))} → ${e(words(r.outcome))}<small> · ${r.model_calls} model calls · ${r.seconds}s${r.tools_ok ? "" : " · check " + e([...r.errors, ...r.missing_tools, ...r.unexpected_tools].join(", "))}</small></span><strong>${r.completed ? "Pass" : "Fail"}</strong></div>`).join("")}</details>`,
-   )
-   .join("")}</div></section>
- <section class="panel"><div class="panel-head"><h3>Intent routing</h3><small>One batch · ${data.routing.count} messages</small></div>
- <div class="panel-body">${Object.entries(data.routing.systems)
-   .map(
-     ([model, m]) =>
-       `<div class="case-result"><b>${e(model)}</b><span>${m.unavailable ? "Unavailable" : m.tokens + " tokens"}</span><strong>${m.unavailable ? "—" : m.correct + "/" + data.routing.count}</strong></div>`,
-   )
-   .join("")}
- <p class="muted">Both models overlooked the absent order ID in one message. In an earlier multi-step trial, each Gemini model completed one of eight cases. Seven per model ended with provider errors.</p>
- <a class="text-link" target="_blank" rel="noreferrer" href="https://github.com/cyash24f3/resolveflow/blob/main/docs/RESULTS.md">Methods and failed cases ↗</a></div></section>
- <section class="panel"><div class="panel-head"><h3>Queue performance</h3><small>Local PostgreSQL · baseline</small></div><div class="table-wrap"><table><thead><tr><th>Workers</th><th>Jobs</th><th>Jobs/sec</th><th>p95 wait</th></tr></thead><tbody>${data.trials.map((t) => `<tr><td>${t.workers}</td><td>${t.jobs}</td><td>${t.jobs_per_second}</td><td>${t.queue_wait.p95_ms} ms</td></tr>`).join("")}</tbody></table></div></section>`
+    .join("")}</details>
+  <details><summary>Initial trial · provider availability and failures</summary>
+  <p class="bench-note">Before intake and tracking fixes. Each provider call had a 25s timeout and no retries. Unavailable cases count against completion.</p>
+  ${Object.entries(data.first_pass)
+    .map(
+      ([model, r]) =>
+        `<div class="case-result"><b>${systemName(model)}</b><small>${r.passed}/${r.cases} passed · ${r.unavailable} unavailable</small></div>`,
+    )
+    .join("")}
+  </details></div></section>
+  <section class="panel"><div class="panel-head"><h3>03 &nbsp; Worker throughput</h3><small>Local PostgreSQL</small></div>
+  <div class="panel-body"><p>How long did jobs wait for a worker?</p><p class="muted">Same mix of ${data.trials[0].jobs} rules-only jobs per run. Excludes human review and provider delays.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Workers</th><th>Jobs/sec</th><th>p95 wait</th><th>Errors</th></tr></thead><tbody>${data.trials.map((t) => `<tr><td>${t.workers}</td><td>${t.jobs_per_second}</td><td>${(t.queue_wait.p95_ms / 1000).toFixed(2)}s</td><td>${t.errors}</td></tr>`).join("")}</tbody></table></div>
+  <div class="panel-body"><p class="muted">Separate local HTTP test · ${http.requests} requests · ${http.failures} failed · ${http.p95_ms} ms p95 · up to ${http.peak_vus} users</p>
+  <a class="text-link" target="_blank" rel="noreferrer" href="https://github.com/cyash24f3/resolveflow/blob/main/docs/RESULTS.md">Methods and case data ↗</a></div></section>`
   );
 }
 function render() {
@@ -381,18 +470,19 @@ function renderEvaluation() {
   if (session.role !== "developer") return results();
   if (!report)
     return (
+      results() +
       title(
         "DEVELOPER EVIDENCE",
-        "Measure what actually happened.",
-        "Frozen scenarios, inspectable assertions, honest denominators.",
+        "Local evaluation reports",
+        "Inspect assertions from runs saved on this server.",
       ) +
-      `<div class="panel">${empty("Load evaluation evidence", "Reports are generated by the evaluation runner, never synthesized in the interface.", "◴")}<div class="panel-body"><button class="primary" data-evaluation>Load reports →</button></div></div>`
+      `<div class="panel">${empty("Load evaluation evidence", "Available after the evaluation runner saves a report.", "◴")}<div class="panel-body"><button class="primary" data-evaluation>Load reports →</button></div></div>`
     );
   return (
     title(
       "DEVELOPER EVIDENCE",
-      "Measure what actually happened.",
-      "Frozen scenarios, inspectable assertions, honest denominators.",
+      "Local evaluation reports",
+      "Inspect assertions from runs saved on this server.",
     ) +
     `<div class="callout">Fixture comparisons demonstrate plumbing, not model intelligence. Live model quality and human semantic review are ${e(report.live_provider_status || "unverified")}.</div>${
       report.systems
@@ -621,10 +711,10 @@ document.addEventListener("submit", async (event) => {
   if (submit?.disabled) return;
   if (submit) submit.disabled = true;
   // A response may be lost after commit. Reuse the request key until input changes.
-  const signature=JSON.stringify([...data]);
-  if(form.dataset.signature!==signature){
-    form.dataset.signature=signature;
-    form.dataset.requestKey=crypto.randomUUID();
+  const signature = JSON.stringify([...data]);
+  if (form.dataset.signature !== signature) {
+    form.dataset.signature = signature;
+    form.dataset.requestKey = crypto.randomUUID();
   }
   try {
     if (form.id === "new-request") {
@@ -656,7 +746,10 @@ document.addEventListener("submit", async (event) => {
         facts[f] = f === "photo_reviewed" ? data.has(f) : data.get(f);
       await api("/runs/" + selected + "/clarification", {
         method: "POST",
-        body: JSON.stringify({ facts, idempotency_key: form.dataset.requestKey }),
+        body: JSON.stringify({
+          facts,
+          idempotency_key: form.dataset.requestKey,
+        }),
       });
       await refresh();
       render();
@@ -676,9 +769,9 @@ document.addEventListener("change", (event) => {
 async function boot() {
   try {
     config = await api("/config");
-    config.results = await fetch("/static/benchmarks.json",{cache:"no-cache"}).then((r) =>
-      r.ok ? r.json() : null,
-    );
+    config.results = await fetch("/static/benchmarks.json", {
+      cache: "no-cache",
+    }).then((r) => (r.ok ? r.json() : null));
   } catch {}
   try {
     session = await api("/auth/me");
@@ -692,6 +785,7 @@ async function boot() {
       setTimeout(() => $("#login-dialog").showModal(), 100);
   }
   render();
+  if (location.hash === "#benchmarks") $("#results").click();
 }
 boot();
 setInterval(async () => {

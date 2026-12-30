@@ -7,7 +7,7 @@
 <div class="bar-right"><button class="nav" id="results">Benchmarks</button><a href="/docs" class="api-link" target="_blank" rel="noreferrer">API docs ↗</a><button id="account" class="account"><span class="avatar">?</span><span id="role-label">Sign in</span></button></div></div></header>
 <main class="wrap" id="content"></main>
 <footer class="wrap"><span class="environment">{{ environment_label }}</span><span>Fictional orders · No real payments or shipments</span><span id="connection" role="status">Connecting…</span></footer>
-<dialog id="bench-dialog"><button id="dismiss" class="secondary">Close</button><div id="bench-body"></div></dialog>
+<dialog id="bench-dialog" aria-label="Benchmarks"><button id="dismiss" class="secondary">Close</button><div id="bench-body"></div></dialog>
 <div id="toast" role="alert" hidden></div>
 <dialog id="login-dialog">
   <div class="dialog-heading"><span class="eyebrow">RESOLVEFLOW / ACCESS</span><h2>Enter the workspace</h2><p>{% if public_demo_enabled %}Try the complete workflow in your own isolated workspace. Switch roles here when a proposal needs review.{% elif demo_mode %}Choose a role for the local demo or sign in with a workspace account.{% else %}Sign in with the credentials provided by the workspace owner.{% endif %}</p></div>

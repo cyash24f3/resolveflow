@@ -1,6 +1,8 @@
 # Evaluation
 
-## Current v2 methodology
+See [benchmark results](RESULTS.md) for intent routing, multi-step investigations and load tests. The suite below checks deterministic regressions separately.
+
+## Regression suite
 
 `data/sample/scenarios-v2.json` freezes 100 AI-authored synthetic episodes using seed 20261021. Seven whole categories (35 episodes) are development; thirteen whole categories (65 episodes) are test. No category crosses the split. This improves template separation but is still a small synthetic dataset, with no human-reviewed labels or production-distribution claim.
 
