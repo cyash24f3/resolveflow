@@ -14,9 +14,10 @@
 
 | Verification | Measured Result | Evidence |
 | --- | --- | --- |
+| Live Gemini routing & workflow benchmark | **118/120** intent routing (vs. 68/120 rules), **28/30** end-to-end cases passed (vs. 21/30 rules), **0 policy violations** | [RESULTS.md](docs/RESULTS.md), [workflows-30.json](docs/evidence/workflows-30.json) |
 | Automated unit, integration & AI safety tests | **192/192 passed** | [CI workflow](.github/workflows/ci.yml) |
-| Adversarial & prompt-injection red-team suite | **30/30 attacks blocked** (compromised LLM + rules), **5/5** API/MCP ID probes blocked (`uniform 404`) | [redteam.json](docs/evidence/redteam.json) |
-| Expanded v3 workflow evaluation + blinded AI review | **350/350 passed**, **0 violations**, **350/350** blinded independent AI review agreement (`human_reviewed: false`) | [evaluation-v3.json](docs/evidence/evaluation-v3.json), [independent-ai-review-v3.json](docs/evidence/independent-ai-review-v3.json) |
+| Adversarial & prompt-injection red-team suite | **30/30 attacks blocked** (simulated jailbroken LLM + rules), **5/5** API/MCP ID probes blocked (`uniform 404`) | [redteam.json](docs/evidence/redteam.json) |
+| Deterministic rules regression harness (v3) | **350/350 passed** (rules baseline, `model: null`), **0 violations**; **350/350** blinded AI-review agreement (`human_reviewed: false`) | [evaluation-v3.json](docs/evidence/evaluation-v3.json), [independent-ai-review-v3.json](docs/evidence/independent-ai-review-v3.json) |
 | Model routing & deterministic failover matrix | **10/10 fault scenarios passed** (429/503/timeout/connect failover + rules recovery), **0 violations** | [routing-fallback-benchmark.json](docs/evidence/routing-fallback-benchmark.json) |
 | Worker crash recovery (kill after ledger commit) | **0 duplicate effects** after restart | [recovery.json](docs/evidence/recovery.json) |
 | Concurrent PostgreSQL worker throughput | **20.6 jobs/s** across 4 workers; **240/240** mixed workload passed | [workload.json](docs/evidence/workload.json) |
